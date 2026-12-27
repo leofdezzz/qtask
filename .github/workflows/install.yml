@@ -51,11 +51,13 @@ jobs:
               pwsh -Command "iex \"& {\$(irm get.scoop.sh)} -RunAsAdmin\";
               & \$HOME/scoop/shims/scoop.ps1 install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json" &&
               ~/scoop/shims/qtask.exe --version
+          # 40 means valid with warnings: the winget of the runner does not know the latest schema.
           - how: the winget manifest
             os: windows-latest
             run: >-
               git fetch --quiet origin main && git checkout --quiet FETCH_HEAD -- packaging/winget &&
-              winget validate --manifest 'packaging\winget' --disable-interactivity &&
+              winget --version &&
+              { winget validate --manifest 'packaging\winget' --disable-interactivity || test $? = 40; } &&
               winget settings --enable LocalManifestFiles &&
               winget install --manifest 'packaging\winget' --accept-package-agreements
               --accept-source-agreements --disable-interactivity &&
