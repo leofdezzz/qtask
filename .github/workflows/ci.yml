@@ -42,6 +42,25 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
+      - name: Send the state of the machine from the background
+        if: runner.os != 'Linux' # Its runners have no user session for systemd.
+        shell: bash
+        run: |
+          cargo build --locked
+          qtask=target/debug/qtask
+          "$qtask" web --no-open --port 8123 > web.log &
+          sleep 3
+          address=$(sed -n 's/^qtask is at //p' web.log | tr -d '\r')
+          machines() {
+            curl -fsS -H "X-Key: ${address#*#}" http://127.0.0.1:8123/api/state |
+              jq '[.machines[] | select(.local | not) | select(.silent | not)] | length'
+          }
+          "$qtask" connect "$address" --install
+          sleep 15
+          test "$(machines)" = 1
+          "$qtask" connect --uninstall
+          sleep 20
+          test "$(machines)" = 0
 
   minimum-rust:
     name: Minimum supported Rust
