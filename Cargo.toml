@@ -1,6 +1,6 @@
 [package]
 name = "qtask"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.95"
 description = "Tasks, focus and your PC's health on the screen next to you"
@@ -8,7 +8,7 @@ license = "MIT"
 repository = "https://github.com/leofdezzz/qtask"
 keywords = ["todo", "dashboard", "monitor", "tui", "terminal"]
 categories = ["command-line-utilities"]
-exclude = [".github", "assets", "docs", "packaging", "scripts", "Formula", "bucket"]
+exclude = [".cargo", ".github", "assets", "docs", "packaging", "scripts", "Formula", "bucket"]
 
 [dependencies]
 anstream = "1.0"

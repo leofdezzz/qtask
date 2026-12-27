@@ -51,6 +51,15 @@ jobs:
               pwsh -Command "iex \"& {\$(irm get.scoop.sh)} -RunAsAdmin\";
               & \$HOME/scoop/shims/scoop.ps1 install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json" &&
               ~/scoop/shims/qtask.exe --version
+          - how: the winget manifest
+            os: windows-latest
+            run: >-
+              git fetch --quiet origin main && git checkout --quiet FETCH_HEAD -- packaging/winget &&
+              winget validate --manifest 'packaging\winget' --disable-interactivity &&
+              winget settings --enable LocalManifestFiles &&
+              winget install --manifest 'packaging\winget' --accept-package-agreements
+              --accept-source-agreements --disable-interactivity &&
+              "$LOCALAPPDATA/Microsoft/WinGet/Links/qtask.exe" --version
           - how: apt
             os: ubuntu-latest
             run: >-
