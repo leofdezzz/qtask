@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>qtask: tus tareas y tu PC, en la pantalla de al lado</title>
+    <meta name="description" content="Convierte un portátil que te sobre en un panel con tus tareas, tu foco y cómo va tu PC. Libre y gratis, para Linux, macOS y Windows." />
+    <meta name="theme-color" content="#ffcf1a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="qtask: tus tareas y tu PC, en la pantalla de al lado" />
+    <meta property="og:description" content="Convierte un portátil que te sobre en un panel con tus tareas, tu foco y cómo va tu PC. Libre y gratis, para Linux, macOS y Windows." />
+    <meta property="og:image" content="https://leofdezzz.github.io/qtask/images/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://leofdezzz.github.io/qtask/es/" />
+    <link rel="alternate" hreflang="en" href="https://leofdezzz.github.io/qtask/" />
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../site.css" />
+    <script type="module" src="../site.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="name" href="./"><img src="../icon.svg" alt="" width="44" height="44" />qtask</a>
+        <a href="#install">Instalar</a>
+        <a href="https://github.com/leofdezzz/qtask">GitHub</a>
+        <a href="../" lang="en" hreflang="en">English</a>
+      </nav>
+      <h1>Tus tareas y tu PC, en la pantalla de al lado</h1>
+      <p>qtask convierte un portátil que te sobre en un panel con lo que toca, el foco en el que estás y cómo va tu PC. Lo manejas todo desde el navegador del PC en el que trabajas.</p>
+      <div class="get">
+        <div class="command">
+          <code data-windows="irm https://leofdezzz.github.io/qtask/install.ps1 | iex">curl -fsSL https://leofdezzz.github.io/qtask/install.sh | sh</code>
+          <button type="button" data-copied="Copiado">Copiar</button>
+        </div>
+        <a href="#install">Otras formas de instalarlo</a>
+      </div>
+      <img class="devices" src="../images/devices.webp" width="2400" height="1186" alt="Un monitor con la lista de tareas de qtask en el navegador y, al lado, un portátil con el panel: reloj, tiempo, tareas, foco y la carga del PC" />
+    </header>
+
+    <main>
+      <section>
+        <h2>Escríbelo como lo dirías</h2>
+        <p>Basta una línea, en español o en inglés. Mientras escribes, qtask enseña lo que ha entendido. Funciona igual en el navegador, en el panel y en la línea de comandos, y todo se puede deshacer.</p>
+        <table class="board">
+          <thead>
+            <tr>
+              <th scope="col">Escribes</th>
+              <th scope="col">Cuándo</th>
+              <th scope="col">Qué</th>
+              <th scope="col">Dónde</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mute">Llamar al banco el viernes a las 16:00 @casa</td>
+              <td class="when">Vie 1 ene, 16:00</td>
+              <td>Llamar al banco</td>
+              <td class="mute">@casa</td>
+            </tr>
+            <tr>
+              <td class="mute">Pagar el alquiler el 1 de enero cada mes #dinero</td>
+              <td class="when">Vie 1 ene, y cada mes</td>
+              <td>Pagar el alquiler</td>
+              <td class="mute">#dinero</td>
+            </tr>
+            <tr>
+              <td class="mute">Dentista el 14 de enero a las 9:30</td>
+              <td class="when">Jue 14 ene, 9:30</td>
+              <td>Dentista</td>
+              <td class="mute"></td>
+            </tr>
+            <tr>
+              <td class="mute">Arreglar el login ! @web</td>
+              <td class="when"></td>
+              <td><mark aria-label="!">!</mark>Arreglar el login</td>
+              <td class="mute">@web</td>
+            </tr>
+          </tbody>
+        </table>
+        <img class="shot" src="../images/demo.gif" width="1096" height="698" loading="lazy" alt="Añadir una tarea en la terminal: la línea se explica mientras se escribe, y la tarea va a su sitio en la lista" />
+      </section>
+
+      <section>
+        <h2>Te dice qué va mal, y qué programa tiene la culpa</h2>
+        <p>Procesador, memoria, gráfica, temperatura, red y discos, durante la última hora. Cuando algo llega a su límite, lo dice la primera línea: «Memoria casi llena, 97 %, sobre todo por firefox». Después queda en la lista de avisos, con sus horas.</p>
+        <img class="shot" src="../images/system.webp" width="2560" height="2000" loading="lazy" alt="La página del sistema: una frase que dice que todo va bien, y gráficos del procesador, la memoria, la gráfica y la temperatura" />
+      </section>
+
+      <section>
+        <h2>Hecho para leerse desde el otro lado de la mesa</h2>
+        <p>Reloj grande, el tiempo, tus tareas, el foco en marcha y una nota. Mantiene la pantalla encendida mientras el portátil está enchufado, y con batería lo deja dormir. Sirve un portátil viejo: el panel gasta unos 11 MB de memoria.</p>
+        <img class="shot" src="../images/panel.webp" width="2380" height="1472" loading="lazy" alt="El panel en una terminal, con el reloj en cifras grandes, las tareas por día y la carga del PC" />
+      </section>
+
+      <section class="pair">
+        <div>
+          <h2>Y en el bolsillo</h2>
+          <p>Pulsa r en el panel y apunta al código con la cámara del móvil. Se abre la misma página, sin aplicación y sin cuenta, siempre que estés en la misma red.</p>
+        </div>
+        <img class="shot" src="../images/phone.webp" width="780" height="1520" loading="lazy" alt="Las tareas de qtask en un móvil, en modo oscuro" />
+      </section>
+
+      <section>
+        <h2>Lo tuyo se queda contigo</h2>
+        <dl class="facts">
+          <div>
+            <dt>Un solo archivo</dt>
+            <dd>Tus tareas están en una base de datos SQLite de tu disco. Cópiala y ya tienes copia de seguridad.</dd>
+          </div>
+          <div>
+            <dt>Sin cuenta y sin telemetría</dt>
+            <dd>Nadie cuenta lo que haces. El programa solo sale a internet para el tiempo, si eliges una ciudad, y para medir cuánto tarda la conexión, que el panel enseña.</dd>
+          </div>
+          <div>
+            <dt>Una clave para tu red</dt>
+            <dd>La página pide la clave que enseña el panel. Viaja sin cifrar: úsala en redes de confianza.</dd>
+          </div>
+          <div>
+            <dt>También para scripts</dt>
+            <dd>Todos los comandos hablan JSON, y el que enseña tareas puede alimentar a cualquier otro programa.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="install">
+        <h2>Instálalo</h2>
+        <p>Un solo programa, sin nada más que instalar. Ponlo en el portátil, y también en el PC si quieres ver cómo va.</p>
+        <table class="board install">
+          <thead>
+            <tr>
+              <th scope="col">Sistema</th>
+              <th scope="col">Orden</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Linux y macOS</td>
+              <td>
+                <div class="row">
+                  <code>curl -fsSL https://leofdezzz.github.io/qtask/install.sh | sh</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Windows</td>
+              <td>
+                <div class="row">
+                  <code>irm https://leofdezzz.github.io/qtask/install.ps1 | iex</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Homebrew</td>
+              <td>
+                <div class="row">
+                  <code>brew tap leofdezzz/qtask https://github.com/leofdezzz/qtask &amp;&amp; brew install leofdezzz/qtask/qtask</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Scoop</td>
+              <td>
+                <div class="row">
+                  <code>scoop install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Debian, Ubuntu</td>
+              <td>
+                <div class="row">
+                  <code>curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.deb &amp;&amp; sudo apt install ./qtask-x86_64.deb</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Fedora</td>
+              <td>
+                <div class="row">
+                  <code>sudo dnf install https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.rpm</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Arch, Omarchy</td>
+              <td>
+                <div class="row">
+                  <code>sudo pacman -U https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>Cargo</td>
+              <td>
+                <div class="row">
+                  <code>cargo install --locked --git https://github.com/leofdezzz/qtask</code>
+                  <button type="button" data-copied="Copiado">Copiar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Hay más paquetes, también para ARM y Alpine, en <a href="https://github.com/leofdezzz/qtask/releases/latest">la última versión</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>qtask es software libre, con licencia MIT.</p>
+      <a href="https://github.com/leofdezzz/qtask">Código fuente</a>
+      <a href="https://github.com/leofdezzz/qtask/blob/main/CHANGELOG.md">Novedades</a>
+      <a href="https://github.com/leofdezzz/qtask/issues/new/choose">Avisar de un fallo</a>
+    </footer>
+  </body>
+</html>

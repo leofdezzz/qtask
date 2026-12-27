@@ -1,0 +1,343 @@
+/* The website speaks the language of the program: a yellow sign over a departure board. */
+
+@font-face {
+  font-family: Barlow;
+  font-weight: 400;
+  font-display: swap;
+  src: url(barlow-400.woff2) format("woff2");
+}
+@font-face {
+  font-family: Barlow;
+  font-weight: 500;
+  font-display: swap;
+  src: url(barlow-500.woff2) format("woff2");
+}
+@font-face {
+  font-family: Barlow;
+  font-weight: 600;
+  font-display: swap;
+  src: url(barlow-600.woff2) format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+  --sign: #ffcf1a;
+  --on-sign: #17202e;
+  --plane: light-dark(#f1f3f6, #121924);
+  --sheet: light-dark(#ffffff, #1a2331);
+  --ink: light-dark(#17202e, #e9edf3);
+  --mute: light-dark(#5c6878, #98a5b6);
+  --line: light-dark(#d9dee6, #2b3647);
+  --focus: light-dark(#257de0, #338ced);
+  --side: max(1.25rem, (100vw - 72rem) / 2);
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+}
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font: 400 1.1875rem/1.5 Barlow, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+  text-wrap: balance;
+}
+h1 {
+  max-width: 17ch;
+  font-size: clamp(2.5rem, 6.2vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+h2 {
+  max-width: 22ch;
+  font-size: clamp(1.75rem, 3.4vw, 2.625rem);
+  line-height: 1.12;
+}
+p {
+  max-width: 36em;
+  margin: 1rem 0 0;
+  text-wrap: pretty;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The sign */
+
+header {
+  position: relative;
+  padding: 1rem var(--side) 0;
+  background: var(--sign);
+  color: var(--on-sign);
+}
+header :focus-visible {
+  outline-color: var(--on-sign);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
+  font-weight: 500;
+}
+nav a {
+  padding: 0.375rem 0;
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+nav .name {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 auto 0 -0.375rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+}
+nav .name img {
+  width: 2.75rem;
+}
+header h1 {
+  margin-top: clamp(2.5rem, 7vw, 5.5rem);
+}
+header p {
+  max-width: 33em;
+  font-size: 1.3125rem;
+}
+.get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+.get > a {
+  font-weight: 500;
+}
+.command {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 8px;
+  background: var(--on-sign);
+  color: #fff;
+}
+.command code {
+  overflow-x: auto;
+  padding: 0.75rem 0.5rem 0.75rem 1.125rem;
+  scrollbar-width: none;
+}
+code {
+  font: 0.9375rem/1.6 ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.command button {
+  flex: none;
+  margin: 0.3125rem;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 5px;
+  background: var(--sign);
+  color: var(--on-sign);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.devices {
+  margin: clamp(2rem, 5vw, 4rem) auto 0;
+}
+
+/* Sections */
+
+main > section {
+  padding: clamp(3.5rem, 8vw, 6.5rem) var(--side) 0;
+}
+.shot {
+  overflow: hidden;
+  margin-top: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+.pair .shot {
+  margin: 0;
+}
+
+/* The departure board */
+
+.board {
+  width: 100%;
+  margin-top: 2.25rem;
+  border-collapse: collapse;
+}
+.board th {
+  padding: 0 1.5rem 0.375rem 0;
+  border-bottom: 2px solid var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+.board td {
+  padding: 0.8125rem 1.5rem 0.8125rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: baseline;
+}
+.board td:last-child,
+.board th:last-child {
+  padding-right: 0;
+}
+.board .when {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.board .mute {
+  color: var(--mute);
+}
+.board mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-right: 0.5rem;
+  border-radius: 4px;
+  background: var(--sign);
+  color: var(--on-sign);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.install {
+  table-layout: fixed;
+}
+.install th:first-child {
+  width: 11rem;
+}
+.install td:first-child {
+  font-weight: 600;
+}
+.install .row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.install code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.install button {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.install button:hover {
+  background: var(--sign);
+  color: var(--on-sign);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 3rem;
+  margin: 1.5rem 0 0;
+}
+.facts div {
+  padding: 1rem 0;
+  border-top: 2px solid var(--ink);
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0.25rem 0 0;
+  color: var(--mute);
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: clamp(4rem, 9vw, 7rem);
+  padding: 1.5rem var(--side) 2.5rem;
+  background: var(--on-sign);
+  color: #fff;
+}
+footer p {
+  margin: 0 auto 0 0;
+}
+
+@media (max-width: 46rem) {
+  nav {
+    gap: 0 1rem;
+    font-size: 1.0625rem;
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pair .shot {
+    max-width: 17rem;
+  }
+  .board,
+  .board tbody,
+  .board tr,
+  .board td {
+    display: block;
+  }
+  .board thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .board tbody {
+    border-top: 2px solid var(--ink);
+  }
+  .board tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .board td {
+    width: auto !important;
+    padding: 0;
+    border: 0;
+  }
+  .board td:empty {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

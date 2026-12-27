@@ -5,7 +5,7 @@ fix, please open an issue first so we can agree on the approach before you spend
 
 ## Getting started
 
-You need Rust 1.89 or later and a C compiler, because SQLite is built into the binary.
+You need Rust 1.95 or later and a C compiler, because SQLite is built into the binary.
 
 ```sh
 cargo test
@@ -27,29 +27,37 @@ src/
 ├── main.rs              Entry point and exit codes
 ├── cli.rs               Commands, options and argument validation
 ├── commands.rs          Runs each command
-├── task.rs              Domain types: Task, Priority, Filter
-├── tags.rs              The set of tags of a task
-├── store/
-│   ├── mod.rs           Reads and writes SQLite; the only module with SQL
-│   └── migrations.rs    Schema versions
-├── tui/
-│   ├── mod.rs           Event loop of `qtask ui`
-│   ├── app.rs           State, and what each key does
-│   ├── view.rs          Drawing
-│   ├── line.rs          A whole task written in one line
-│   └── input.rs         Text field
 ├── render.rs            Tables, messages and JSON
-├── style.rs             Shared colors
-├── repo.rs              Project from the git repository
-├── date.rs              Dates such as "fri" or "+3d"
-└── text.rs              Text clean-up and comparison
-tests/
-└── cli.rs               End-to-end tests against the real binary
+├── task.rs, tags.rs     Domain types
+├── quick.rs             Reads a task written as people say it
+├── date.rs, repeat.rs   Dates such as "fri" or "+3d", and repetitions
+├── agenda.rs            Late, today, coming up: the order of the lists
+├── store/               SQLite, undo and schema versions; the only module with SQL
+├── tui/
+│   ├── tasks.rs         The list, shared by `qtask ui` and the panel
+│   ├── panel.rs         The panel
+│   ├── monitor.rs       How a machine is doing
+│   └── input.rs, widgets.rs
+├── web/
+│   ├── mod.rs           Server and API
+│   └── page/            The page, without a build step: it goes inside the binary
+├── system/              Measurements, their last hour and the warnings
+├── connect/             `qtask connect` and how it runs in the background
+├── shared.rs            What the panel and the web page have in common
+├── focus.rs, weather.rs, awake.rs, notify.rs
+└── config.rs, lang.rs, style.rs, repo.rs, text.rs
+tests/                   End-to-end tests against the real binary
+docs/                    The website, with the installers
+packaging/               Linux packages, Homebrew and Scoop
+scripts/demo/            How the pictures are made, from the real program with invented data
 ```
 
 - To change the database schema, append a step to `MIGRATIONS` and never edit an existing one.
   Existing databases upgrade themselves the next time `qtask` runs.
 - The field names of `Task` are the public format of `--json`: renaming one is a breaking change.
+- Every text of the panel and of the page exists in English and Spanish, side by side in the code:
+  `lang.pick("Tasks", "Tareas")`.
+- Some terminal themes draw red as blue. A warning has to be readable without its color.
 - Add user-visible changes to the `Unreleased` section of `CHANGELOG.md`.
 
 ## Releasing
@@ -58,4 +66,6 @@ tests/
    `Unreleased` in `CHANGELOG.md` to the new version.
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
 
-The release workflow builds the binaries and publishes them with the notes from the changelog.
+The release workflow builds the binaries and the packages, publishes them with the notes from the
+changelog, updates `Formula/` and `bucket/`, and then installs that version in every way the README
+mentions.
