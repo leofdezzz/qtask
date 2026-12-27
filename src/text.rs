@@ -29,6 +29,13 @@ pub fn one_line(text: &str) -> Option<String> {
     (!words.is_empty()).then(|| words.join(" "))
 }
 
+/// Prints a line from a command that keeps running. If nobody reads it any more, the command goes
+/// on: `println!` would stop it.
+pub fn say(line: &str) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stdout(), "{line}");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

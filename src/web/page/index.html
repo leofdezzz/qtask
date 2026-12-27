@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffcf1a" />
+    <title>qtask</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header id="sign">
+      <div id="progress"></div>
+      <nav>
+        <img src="/icon.svg" alt="qtask" width="36" height="36" />
+        <button type="button" id="tab-tasks"></button>
+        <button type="button" id="tab-system"></button>
+      </nav>
+      <section id="focus"></section>
+    </header>
+
+    <p id="offline" role="alert" hidden></p>
+
+    <main id="tasks" hidden>
+      <h1 id="date"></h1>
+      <form id="add">
+        <input id="line" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" />
+        <button type="submit"></button>
+      </form>
+      <div id="preview" aria-live="polite"></div>
+      <div id="filter">
+        <div id="projects"></div>
+        <input id="search" type="search" autocomplete="off" />
+      </div>
+      <div id="list"></div>
+      <section id="note">
+        <h2><label for="note-text"></label></h2>
+        <textarea id="note-text" rows="2"></textarea>
+      </section>
+      <details id="done">
+        <summary></summary>
+        <div></div>
+      </details>
+    </main>
+
+    <main id="system" hidden></main>
+
+    <main id="key" hidden>
+      <h1></h1>
+      <p></p>
+      <form>
+        <input autocomplete="off" spellcheck="false" />
+        <button type="submit" class="solid"></button>
+      </form>
+    </main>
+
+    <div id="menu" popover></div>
+    <div id="toast" role="status"></div>
+    <noscript>qtask needs JavaScript.</noscript>
+  </body>
+</html>

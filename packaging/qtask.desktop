@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=qtask
+GenericName=Task panel
+GenericName[es]=Panel de tareas
+Comment=Tasks, focus and your PC's health on the screen next to you
+Comment[es]=Tareas, foco y la salud de tu PC en la pantalla de al lado
+Exec=qtask panel
+Icon=qtask
+Terminal=true
+Categories=Utility;ConsoleOnly;
+Keywords=todo;tasks;pomodoro;monitor;tareas;

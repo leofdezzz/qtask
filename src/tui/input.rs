@@ -21,6 +21,25 @@ impl Input {
         &self.text
     }
 
+    /// The text on each side of the cursor.
+    pub fn split(&self) -> (&str, &str) {
+        self.text.split_at(self.cursor)
+    }
+
+    /// The word being typed, if the cursor is at the end of it.
+    pub fn word(&self) -> &str {
+        let (before, after) = self.split();
+        if after.starts_with(|c: char| !c.is_whitespace()) {
+            return "";
+        }
+        before.rsplit(char::is_whitespace).next().unwrap_or("")
+    }
+
+    pub fn insert(&mut self, text: &str) {
+        self.text.insert_str(self.cursor, text);
+        self.cursor += text.len();
+    }
+
     /// The cursor position in terminal columns.
     pub fn cursor_column(&self) -> usize {
         self.text[..self.cursor].width()
@@ -38,10 +57,7 @@ impl Input {
             return;
         }
         match key.code {
-            KeyCode::Char(c) => {
-                self.text.insert(self.cursor, c);
-                self.cursor += c.len_utf8();
-            }
+            KeyCode::Char(c) => self.insert(c.encode_utf8(&mut [0; 4])),
             KeyCode::Backspace => self.delete_back_to(self.previous()),
             KeyCode::Delete if self.cursor < self.text.len() => {
                 self.text.remove(self.cursor);
@@ -95,6 +111,16 @@ mod tests {
         assert_eq!(input.cursor_column(), 5);
         press(&mut input, &[KeyCode::Right, KeyCode::Delete]);
         assert_eq!(input.text(), "diseñ");
+    }
+
+    #[test]
+    fn knows_the_word_being_typed() {
+        let mut input = Input::new("fix @ap".into());
+        assert_eq!(input.word(), "@ap");
+        input.insert("i ");
+        assert_eq!((input.text(), input.word()), ("fix @api ", ""));
+        press(&mut input, &[KeyCode::Home]);
+        assert_eq!(input.word(), "");
     }
 
     #[test]
