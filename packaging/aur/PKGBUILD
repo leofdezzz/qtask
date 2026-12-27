@@ -1,0 +1,23 @@
+# Maintainer: leofdezzz <https://github.com/leofdezzz>
+# Written by packaging/manifests.sh of https://github.com/leofdezzz/qtask with each release.
+pkgname=qtask-bin
+pkgver=0.2.1
+pkgrel=1
+pkgdesc="Tasks, focus and your PC's health on the screen next to you"
+arch=('x86_64' 'aarch64')
+url='https://github.com/leofdezzz/qtask'
+license=('MIT' 'OFL-1.1')
+optdepends=('libnotify: notifications of tasks and focus'
+            'xdg-utils: open the page in the browser')
+provides=('qtask')
+conflicts=('qtask')
+options=('!strip' '!debug')
+source_x86_64=("qtask-$pkgver-x86_64.pkg.tar.zst::$url/releases/download/v$pkgver/qtask-x86_64.pkg.tar.zst")
+source_aarch64=("qtask-$pkgver-aarch64.pkg.tar.zst::$url/releases/download/v$pkgver/qtask-aarch64.pkg.tar.zst")
+sha256sums_x86_64=('218a0a779eeec00d97eccd4e69a817558c76248ecda7b4bd69be0d9c777f07f8')
+sha256sums_aarch64=('0b25b838f7070703fa13dc4cbd1c81e916e1c84e8a9248e38eee88dbc0776f2a')
+
+package() {
+    cp -r --preserve=mode usr "$pkgdir/"
+    mv "$pkgdir/usr/share/licenses/qtask" "$pkgdir/usr/share/licenses/$pkgname"
+}

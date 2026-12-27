@@ -1,0 +1,21 @@
+pkgbase = qtask-bin
+	pkgdesc = Tasks, focus and your PC's health on the screen next to you
+	pkgver = 0.2.1
+	pkgrel = 1
+	url = https://github.com/leofdezzz/qtask
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	license = OFL-1.1
+	optdepends = libnotify: notifications of tasks and focus
+	optdepends = xdg-utils: open the page in the browser
+	provides = qtask
+	conflicts = qtask
+	options = !strip
+	options = !debug
+	source_x86_64 = qtask-0.2.1-x86_64.pkg.tar.zst::https://github.com/leofdezzz/qtask/releases/download/v0.2.1/qtask-x86_64.pkg.tar.zst
+	sha256sums_x86_64 = 218a0a779eeec00d97eccd4e69a817558c76248ecda7b4bd69be0d9c777f07f8
+	source_aarch64 = qtask-0.2.1-aarch64.pkg.tar.zst::https://github.com/leofdezzz/qtask/releases/download/v0.2.1/qtask-aarch64.pkg.tar.zst
+	sha256sums_aarch64 = 0b25b838f7070703fa13dc4cbd1c81e916e1c84e8a9248e38eee88dbc0776f2a
+
+pkgname = qtask-bin
