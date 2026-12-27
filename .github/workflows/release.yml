@@ -1,5 +1,5 @@
 # Pushing a tag such as v0.2.0 builds the binaries and the packages, publishes a GitHub release,
-# updates the Homebrew formula and the Scoop manifest, and then installs it in every way.
+# updates the package manifests, and then installs it in every way.
 name: Release
 
 on:
@@ -50,6 +50,10 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal --target "$TARGET"
           cargo +stable build --release --locked --target "$TARGET"
+          if grep -qi vcruntime140 "target/$TARGET/release/qtask.exe" 2>/dev/null; then
+            echo "::error::qtask.exe needs the Visual C++ runtime, which a clean Windows does not have"
+            exit 1
+          fi
 
       - name: Package
         run: |
@@ -119,7 +123,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* \
             --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
 
-      - name: Update the Homebrew formula and the Scoop manifest
+      - name: Update the package manifests
         run: |
           sums=$PWD/dist/SHA256SUMS
           git fetch origin main
@@ -127,7 +131,7 @@ jobs:
           packaging/manifests.sh "${GITHUB_REF_NAME#v}" "$sums"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Formula bucket
+          git add Formula bucket packaging/aur packaging/winget
           git diff --cached --quiet || git commit -m "Update the packages to $GITHUB_REF_NAME"
           git push origin main
 

@@ -64,8 +64,16 @@ scripts/demo/            How the pictures are made, from the real program with i
 
 1. Update `version` in `Cargo.toml`, run `cargo check` to refresh `Cargo.lock`, and rename
    `Unreleased` in `CHANGELOG.md` to the new version.
-2. Commit, then tag and push: `git tag v0.2.0 && git push origin main v0.2.0`.
+2. Commit, then tag and push: `git tag v0.3.0 && git push origin main v0.3.0`.
 
 The release workflow builds the binaries and the packages, publishes them with the notes from the
-changelog, updates `Formula/` and `bucket/`, and then installs that version in every way the README
+changelog, updates `Formula/`, `bucket/`, `packaging/aur/` and `packaging/winget/`, and then installs that version in every way the README
 mentions.
+
+Three catalogs need their own account, so they are updated by hand once the release is out:
+
+- **crates.io**: `cargo publish --locked`.
+- **AUR**: copy `packaging/aur/PKGBUILD` and `.SRCINFO` to a clone of
+  `ssh://aur@aur.archlinux.org/qtask-bin.git`, commit and push.
+- **winget**: copy `packaging/winget/` to `manifests/l/leofdezzz/qtask/VERSION/` in a fork of
+  `microsoft/winget-pkgs` and open a pull request.

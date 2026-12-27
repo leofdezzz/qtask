@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+
+- `qtask.exe` no longer needs the Visual C++ runtime, which a clean Windows does not have.
+
 ## [0.2.0] - 2026-12-27
 
 qtask is now also a second screen: a panel for a spare laptop, a web page to run it from the PC, and
@@ -56,6 +62,7 @@ First public release.
 - `--json` output for scripts.
 - Completion scripts for bash, zsh, fish, elvish and PowerShell.
 
-[Unreleased]: https://github.com/leofdezzz/qtask/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/leofdezzz/qtask/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/leofdezzz/qtask/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/leofdezzz/qtask/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/leofdezzz/qtask/releases/tag/v0.1.0
