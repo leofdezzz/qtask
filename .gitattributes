@@ -1,0 +1,2 @@
+# winget rejects the first line of its manifests if it ends in CRLF.
+packaging/winget/* text eol=lf

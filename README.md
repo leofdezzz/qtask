@@ -47,8 +47,8 @@ irm https://leofdezzz.github.io/qtask/install.ps1 | iex
 | Debian, Ubuntu        | `curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.deb`<br>`sudo apt install ./qtask-x86_64.deb` |
 | Fedora                | `sudo dnf install https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.rpm`                    |
 | Arch, Omarchy         | `curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst`<br>`sudo pacman -U ./qtask-x86_64.pkg.tar.zst`              |
-| cargo-binstall        | `cargo binstall --git https://github.com/leofdezzz/qtask qtask`                                                    |
-| Cargo, from source    | `cargo install --locked --git https://github.com/leofdezzz/qtask`                                                  |
+| cargo-binstall        | `cargo binstall qtask` |
+| Cargo, from source    | `cargo install --locked qtask` |
 
 On ARM, change `x86_64` for `aarch64`. The [latest release][latest] has every binary, the `.apk` for
 Alpine and a `SHA256SUMS` file, which the installers check. Building needs
