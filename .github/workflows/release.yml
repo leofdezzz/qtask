@@ -1,0 +1,101 @@
+# Pushing a tag such as v0.2.0 builds the binaries and publishes a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          # musl makes a static binary, which runs on any Linux distribution.
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Cargo.toml has version $version but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Install the musl compiler
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes musl-tools
+
+      - name: Build
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          cargo +stable build --release --locked --target "$TARGET"
+
+      - name: Package
+        run: |
+          name="qtask-$TARGET" # Without the version, so links to the latest release keep working.
+          mkdir -p "dist/$name"
+          cp README.md README.es.md CHANGELOG.md LICENSE "dist/$name/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "../target/$TARGET/release/qtask.exe" "$name/"
+            7z a "$name.zip" "$name"
+          else
+            cp "../target/$TARGET/release/qtask" "$name/"
+            tar czf "$name.tar.gz" "$name"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        run: |
+          (cd dist && sha256sum qtask-* > SHA256SUMS)
+          # The section of the changelog for this version, without its title.
+          awk -v title="## [${GITHUB_REF_NAME#v}]" '
+            index($0, title) == 1 { found = 1; next }
+            found && /^(## |\[)/ { exit }
+            found
+          ' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::No changelog for this version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

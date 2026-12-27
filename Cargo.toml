@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 description = "A fast task manager for developers who live in the terminal"
+license = "MIT"
+repository = "https://github.com/leofdezzz/qtask"
+keywords = ["todo", "task", "cli", "tui", "terminal"]
+categories = ["command-line-utilities"]
+exclude = [".github", "assets"]
 
 [dependencies]
 anstream = "1.0"
