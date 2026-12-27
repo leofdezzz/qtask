@@ -1,0 +1,78 @@
+# Installs the latest release in every way that the README mentions. Each release runs it, and it can
+# also be started by hand: gh workflow run install.yml
+name: Install
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # What someone does after reading the README, on clean machines.
+  install:
+    name: Install with ${{ matrix.how }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - how: the script
+            os: ubuntu-latest
+            run: &script >-
+              curl -fsSL https://leofdezzz.github.io/qtask/install.sh | sh &&
+              ~/.local/bin/qtask --version
+          - { how: the script, os: ubuntu-24.04-arm, run: *script }
+          - { how: the script, os: macos-latest, run: *script }
+          - how: PowerShell
+            os: windows-latest
+            run: >-
+              pwsh -Command "irm https://leofdezzz.github.io/qtask/install.ps1 | iex" &&
+              "$LOCALAPPDATA/Programs/qtask/qtask.exe" --version
+          - how: Windows PowerShell
+            os: windows-latest
+            run: >-
+              powershell -Command "irm https://leofdezzz.github.io/qtask/install.ps1 | iex" &&
+              "$LOCALAPPDATA/Programs/qtask/qtask.exe" --version
+          - how: Homebrew
+            os: macos-latest
+            run: >-
+              brew tap leofdezzz/qtask https://github.com/leofdezzz/qtask &&
+              brew install leofdezzz/qtask/qtask && brew test leofdezzz/qtask/qtask && qtask --version
+          - how: Scoop
+            os: windows-latest
+            run: >-
+              pwsh -Command "iex \"& {\$(irm get.scoop.sh)} -RunAsAdmin\";
+              & \$HOME/scoop/shims/scoop.ps1 install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json" &&
+              ~/scoop/shims/qtask.exe --version
+          - how: apt
+            os: ubuntu-latest
+            run: >-
+              curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.deb &&
+              sudo apt-get install --yes ./qtask-x86_64.deb && qtask --version
+          - how: dnf
+            os: ubuntu-latest
+            container: fedora:latest
+            run: >-
+              dnf install --assumeyes https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.rpm &&
+              qtask --version
+          - how: pacman
+            os: ubuntu-latest
+            container: archlinux:latest
+            run: >-
+              pacman -Syu --noconfirm &&
+              curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst &&
+              pacman -U --noconfirm ./qtask-x86_64.pkg.tar.zst &&
+              qtask --version
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install it and check the version
+        run: |
+          { ${{ matrix.run }}; } | tee output.txt
+          tail -1 output.txt | grep -F "qtask $(grep -m1 '^version' Cargo.toml | cut -d '"' -f 2)"
