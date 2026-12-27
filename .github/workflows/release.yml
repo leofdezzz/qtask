@@ -1,4 +1,5 @@
-# Pushing a tag such as v0.2.0 builds the binaries and publishes a GitHub release.
+# Pushing a tag such as v0.2.0 builds the binaries and the packages, publishes a GitHub release,
+# updates the Homebrew formula and the Scoop manifest, and then installs it in every way.
 name: Release
 
 on:
@@ -23,8 +24,8 @@ jobs:
       matrix:
         include:
           # musl makes a static binary, which runs on any Linux distribution.
-          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
-          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, arch: amd64 }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, arch: arm64 }
           - { target: aarch64-apple-darwin, os: macos-latest }
           - { target: x86_64-apple-darwin, os: macos-latest }
           - { target: x86_64-pc-windows-msvc, os: windows-latest }
@@ -53,23 +54,41 @@ jobs:
       - name: Package
         run: |
           name="qtask-$TARGET" # Without the version, so links to the latest release keep working.
-          mkdir -p "dist/$name"
-          cp README.md README.es.md CHANGELOG.md LICENSE "dist/$name/"
+          mkdir -p "dist/$name/completions"
+          cp README.md README.es.md CHANGELOG.md LICENSE licenses/Barlow-OFL.txt "dist/$name/"
+          cp "target/$TARGET/release/qtask" "dist/$name/" 2>/dev/null ||
+            cp "target/$TARGET/release/qtask.exe" "dist/$name/"
+          # Apple silicon runs the Intel binary too, through Rosetta.
+          "dist/$name/qtask" completions bash > "dist/$name/completions/qtask.bash"
+          "dist/$name/qtask" completions zsh > "dist/$name/completions/_qtask"
+          "dist/$name/qtask" completions fish > "dist/$name/completions/qtask.fish"
+          "dist/$name/qtask" completions powershell > "dist/$name/completions/qtask.ps1"
           cd dist
           if [ "$RUNNER_OS" = Windows ]; then
-            cp "../target/$TARGET/release/qtask.exe" "$name/"
             7z a "$name.zip" "$name"
           else
-            cp "../target/$TARGET/release/qtask" "$name/"
             tar czf "$name.tar.gz" "$name"
           fi
+
+      - name: Make the Linux packages
+        if: runner.os == 'Linux'
+        env:
+          ARCH: ${{ matrix.arch }}
+          NFPM: v2.49.2
+        run: |
+          export VERSION=${GITHUB_REF_NAME#v} DIST="dist/qtask-$TARGET"
+          go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@$NFPM"
+          machine=${TARGET%%-*}
+          for kind in deb:deb rpm:rpm apk:apk archlinux:pkg.tar.zst; do
+            "$(go env GOPATH)/bin/nfpm" package --config packaging/nfpm.yaml \
+              --packager "${kind%%:*}" --target "dist/qtask-$machine.${kind#*:}"
+          done
 
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}
           path: |
-            dist/*.tar.gz
-            dist/*.zip
+            dist/qtask-*.*
           if-no-files-found: error
 
   publish:
@@ -99,3 +118,69 @@ jobs:
           grep -q '[^[:space:]]' notes.md || { echo "::error::No changelog for this version"; exit 1; }
           gh release create "$GITHUB_REF_NAME" dist/* \
             --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+
+      - name: Update the Homebrew formula and the Scoop manifest
+        run: |
+          sums=$PWD/dist/SHA256SUMS
+          git fetch origin main
+          git checkout -B main origin/main
+          packaging/manifests.sh "${GITHUB_REF_NAME#v}" "$sums"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula bucket
+          git diff --cached --quiet || git commit -m "Update the packages to $GITHUB_REF_NAME"
+          git push origin main
+
+  # What someone does after reading the README, on clean machines.
+  install:
+    needs: publish
+    name: Install with ${{ matrix.how }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { how: the script, os: ubuntu-latest, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
+          - { how: the script, os: ubuntu-24.04-arm, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
+          - { how: the script, os: macos-latest, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
+          - how: the script
+            os: windows-latest
+            run: >-
+              pwsh -File docs/install.ps1 &&
+              "$LOCALAPPDATA/Programs/qtask/qtask.exe" --version
+          - how: Homebrew
+            os: macos-latest
+            run: >-
+              brew tap leofdezzz/qtask https://github.com/leofdezzz/qtask &&
+              brew install leofdezzz/qtask/qtask && brew test leofdezzz/qtask/qtask && qtask --version
+          - how: Scoop
+            os: windows-latest
+            run: >-
+              pwsh -Command "iex \"& {\$(irm get.scoop.sh)} -RunAsAdmin\";
+              & \$HOME/scoop/shims/scoop.ps1 install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json" &&
+              ~/scoop/shims/qtask.exe --version
+          - how: apt
+            os: ubuntu-latest
+            run: >-
+              curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.deb &&
+              sudo apt-get install --yes ./qtask-x86_64.deb && qtask --version
+          - how: dnf
+            os: ubuntu-latest
+            container: fedora:latest
+            run: >-
+              dnf install --assumeyes https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.rpm &&
+              qtask --version
+          - how: pacman
+            os: ubuntu-latest
+            container: archlinux:latest
+            run: >-
+              pacman -Syu --noconfirm &&
+              pacman -U --noconfirm https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst &&
+              qtask --version
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install it and check the version
+        run: |
+          { ${{ matrix.run }}; } | tee output.txt
+          tail -1 output.txt | grep -F "qtask ${GITHUB_REF_NAME#v}"

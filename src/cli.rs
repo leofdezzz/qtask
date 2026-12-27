@@ -2,15 +2,17 @@
 
 use std::path::PathBuf;
 
-use chrono::{Local, NaiveDate};
+use chrono::{Local, NaiveDate, NaiveDateTime};
 use clap::{ArgGroup, Args, Parser, Subcommand, ValueEnum};
 use clap_complete::Shell;
 
+use crate::quick::{self, Quick};
+use crate::repeat::Repeat;
 use crate::tags::Tags;
-use crate::task::{Filter, NewTask, Priority};
+use crate::task::{Filter, NewTask, Priority, Time};
 use crate::{date, repo, text};
 
-/// A fast task manager for developers who live in the terminal.
+/// Tasks, focus and your PC's health on the screen next to you.
 ///
 /// Run without a command to list the pending tasks.
 #[derive(Debug, Parser)]
@@ -30,11 +32,13 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Command {
-    /// Add a task
+    /// Add a task, written as you would say it: qtask add Call the bank friday at 16:00
     Add(AddArgs),
     /// List tasks, only the pending ones by default
     #[command(visible_alias = "ls")]
     List(FilterArgs),
+    /// List what is due today or late
+    Today,
     /// Search in titles, projects and tags, including completed tasks
     Search(SearchArgs),
     /// Mark tasks as completed
@@ -43,12 +47,20 @@ pub enum Command {
     Reopen(Ids),
     /// Change a task
     Edit(EditArgs),
-    /// Delete tasks permanently
+    /// Delete tasks
     Rm(Ids),
+    /// Revert the last change; run it again to go further back
+    Undo,
     /// Show every project and its number of tasks
     Projects,
     /// Manage the tasks in a full-screen view
     Ui(FilterArgs),
+    /// Open the panel for a second screen: clock, tasks, focus, and how your PC is doing
+    Panel,
+    /// Open qtask in the browser
+    Web(WebArgs),
+    /// Send the state of this machine to a panel in another one
+    Connect(ConnectArgs),
     /// Print the completion script for a shell
     Completions {
         #[arg(value_enum)]
@@ -57,8 +69,41 @@ pub enum Command {
 }
 
 #[derive(Debug, Args)]
+pub struct WebArgs {
+    /// Port to use [default: any that is free]
+    #[arg(long)]
+    pub port: Option<u16>,
+
+    /// Let the other devices of the network in, with the key of the address
+    #[arg(long)]
+    pub lan: bool,
+
+    /// Only print the address
+    #[arg(long)]
+    pub no_open: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct ConnectArgs {
+    /// Address of the panel, between quotes; it is remembered for the next time
+    pub address: Option<String>,
+
+    /// Run in the background, now and after every login
+    #[arg(long, conflicts_with = "uninstall")]
+    pub install: bool,
+
+    /// Stop running in the background
+    #[arg(long, conflicts_with = "address")]
+    pub uninstall: bool,
+}
+
+#[derive(Debug, Args)]
 pub struct AddArgs {
-    /// What needs to be done; quotes are optional
+    /// What needs to be done, with its date and details; `-` reads one task per line
+    ///
+    /// It understands dates and times at the start or the end (tomorrow, on friday at 16:00, in 3
+    /// days, every monday), in English and Spanish, and @project, #tag and ! for high priority.
+    /// Most shells need quotes around # and !.
     #[arg(required = true, value_parser = parse_text)]
     pub title: Vec<String>,
 
@@ -70,13 +115,25 @@ pub struct AddArgs {
     #[arg(long, conflicts_with = "project")]
     pub no_project: bool,
 
-    /// How urgent it is
-    #[arg(short = 'P', long, value_enum, default_value_t = Priority::Medium)]
-    pub priority: Priority,
+    /// How urgent it is [default: medium]
+    #[arg(short = 'P', long, value_enum)]
+    pub priority: Option<Priority>,
 
-    /// Due date: YYYY-MM-DD, today, tomorrow, fri, +3d, +2w
+    /// Due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, +3d, +2w
     #[arg(short, long, value_name = "DATE", value_parser = parse_due)]
     pub due: Option<NaiveDate>,
+
+    /// Time of the day, such as 16:00
+    #[arg(long, value_name = "TIME")]
+    pub time: Option<Time>,
+
+    /// Come back after completing it: 1d, 2w, 1m, 1y or weekdays
+    #[arg(long, value_name = "PERIOD")]
+    pub repeat: Option<Repeat>,
+
+    /// Take the title as it is, without looking for dates or @, # and !
+    #[arg(long)]
+    pub raw: bool,
 
     /// Tags, separated by commas
     #[arg(short, long = "tag", value_name = "TAG", value_delimiter = ',', value_parser = parse_tag)]
@@ -84,17 +141,33 @@ pub struct AddArgs {
 }
 
 impl AddArgs {
-    pub fn into_task(self, default_project: Option<String>) -> NewTask {
-        NewTask {
-            title: self.title.join(" "),
-            project: self
-                .project
-                .or(default_project)
-                .filter(|_| !self.no_project),
-            priority: self.priority,
-            due: self.due,
-            tags: self.tags.iter().collect(),
+    /// The options win over what the title says. `None` if there is no title.
+    pub fn read(
+        &self,
+        title: &str,
+        default_project: Option<String>,
+        now: NaiveDateTime,
+    ) -> Option<NewTask> {
+        let mut quick = if self.raw {
+            Quick {
+                title: title.to_owned(),
+                ..Quick::default()
+            }
+        } else {
+            quick::parse(title, now)
+        };
+        if self.project.is_some() || self.no_project {
+            quick.project_choice = Some(self.project.clone());
         }
+        quick.priority = self.priority.or(quick.priority);
+        quick.due = self.due.or(quick.due);
+        quick.time = self.time.or(quick.time);
+        quick.repeat = self.repeat.or(quick.repeat);
+        if quick.time.is_some() || quick.repeat.is_some() {
+            quick.due.get_or_insert(now.date());
+        }
+        self.tags.iter().for_each(|tag| quick.tags.insert(tag));
+        quick.into_task(default_project)
     }
 }
 
@@ -127,6 +200,7 @@ impl FilterArgs {
                 StatusFilter::Done => Some(true),
                 StatusFilter::All => None,
             },
+            due_by: None,
             tags: self.tags.iter().collect::<Tags>(),
             text: String::new(),
         }
@@ -158,13 +232,17 @@ pub struct Ids {
 }
 
 /// `qtask edit` needs at least one of these.
-const EDITABLE: [&str; 8] = [
+const EDITABLE: [&str; 12] = [
     "title",
     "project",
     "no_project",
     "priority",
     "due",
     "no_due",
+    "time",
+    "no_time",
+    "repeat",
+    "no_repeat",
     "tags",
     "untag",
 ];
@@ -191,13 +269,29 @@ pub struct EditArgs {
     #[arg(short = 'P', long, value_enum)]
     pub priority: Option<Priority>,
 
-    /// New due date: YYYY-MM-DD, today, tomorrow, fri, +3d, +2w
+    /// New due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, +3d, +2w
     #[arg(short, long, value_name = "DATE", value_parser = parse_due)]
     pub due: Option<NaiveDate>,
 
     /// Remove the due date
     #[arg(long, conflicts_with = "due")]
     pub no_due: bool,
+
+    /// New time of the day, such as 16:00
+    #[arg(long, value_name = "TIME")]
+    pub time: Option<Time>,
+
+    /// Remove the time
+    #[arg(long, conflicts_with = "time")]
+    pub no_time: bool,
+
+    /// Come back after completing it: 1d, 2w, 1m, 1y or weekdays
+    #[arg(long, value_name = "PERIOD")]
+    pub repeat: Option<Repeat>,
+
+    /// Stop repeating
+    #[arg(long, conflicts_with = "repeat")]
+    pub no_repeat: bool,
 
     /// Tags to add, separated by commas
     #[arg(short, long = "tag", value_name = "TAG", value_delimiter = ',', value_parser = parse_tag)]

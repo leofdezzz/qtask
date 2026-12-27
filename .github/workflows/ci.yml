@@ -25,6 +25,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Check the scripts of the page and of the installers
+        run: |
+          for file in src/web/page/*.js; do node --check --input-type=module < "$file"; done
+          shellcheck docs/install.sh packaging/manifests.sh scripts/demo/demo.sh
 
   test:
     name: Test (${{ matrix.os }})
@@ -38,12 +42,31 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
+      - name: Send the state of the machine from the background
+        if: runner.os != 'Linux' # Its runners have no user session for systemd.
+        shell: bash
+        run: |
+          cargo build --locked
+          qtask=target/debug/qtask
+          "$qtask" web --no-open --port 8123 > web.log &
+          sleep 3
+          address=$(sed -n 's/^qtask is at //p' web.log | tr -d '\r')
+          machines() {
+            curl -fsS -H "X-Key: ${address#*#}" http://127.0.0.1:8123/api/state |
+              jq '[.machines[] | select(.local | not) | select(.silent | not)] | length'
+          }
+          "$qtask" connect "$address" --install
+          sleep 15
+          test "$(machines)" = 1
+          "$qtask" connect --uninstall
+          sleep 20
+          test "$(machines)" = 0
 
   minimum-rust:
     name: Minimum supported Rust
     runs-on: ubuntu-latest
     env:
-      RUSTUP_TOOLCHAIN: "1.89" # Keep in step with `rust-version` in Cargo.toml.
+      RUSTUP_TOOLCHAIN: "1.95" # Keep in step with `rust-version` in Cargo.toml.
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal

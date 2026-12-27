@@ -1,14 +1,27 @@
+mod agenda;
+mod awake;
 mod cli;
 mod commands;
+mod config;
+mod connect;
 mod date;
+mod focus;
+mod lang;
+mod notify;
+mod quick;
 mod render;
+mod repeat;
 mod repo;
+mod shared;
 mod store;
 mod style;
+mod system;
 mod tags;
 mod task;
 mod text;
 mod tui;
+mod weather;
+mod web;
 
 use std::io;
 use std::process::ExitCode;

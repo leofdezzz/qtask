@@ -1,0 +1,22 @@
+# The Linux packages: .deb, .rpm, .apk and .pkg.tar.zst. The release workflow fills in the variables.
+name: qtask
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: leofdezzz <leofdezzz@users.noreply.github.com>
+description: |
+  Tasks, focus and your PC's health on the screen next to you.
+  A task manager for the terminal with a second-screen panel, a web page and a system monitor.
+homepage: https://github.com/leofdezzz/qtask
+license: MIT
+contents:
+  - { expand: true, src: "${DIST}/qtask", dst: /usr/bin/qtask, file_info: { mode: 0755 } }
+  - { expand: true, src: "${DIST}/completions/qtask.bash", dst: /usr/share/bash-completion/completions/qtask }
+  - { expand: true, src: "${DIST}/completions/_qtask", dst: /usr/share/zsh/site-functions/_qtask }
+  - { expand: true, src: "${DIST}/completions/qtask.fish", dst: /usr/share/fish/vendor_completions.d/qtask.fish }
+  - { src: packaging/qtask.desktop, dst: /usr/share/applications/qtask.desktop }
+  - { src: src/web/page/icon.svg, dst: /usr/share/icons/hicolor/scalable/apps/qtask.svg }
+  - { src: LICENSE, dst: /usr/share/licenses/qtask/LICENSE }
+  - { src: licenses/Barlow-OFL.txt, dst: /usr/share/licenses/qtask/Barlow-OFL.txt }
