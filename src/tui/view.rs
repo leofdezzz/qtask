@@ -15,6 +15,9 @@ use crate::style;
 use crate::task::{Filter, Task};
 
 const MAX_PROJECT_WIDTH: usize = 20;
+/// The window width from which each column is shown: ID, mark, PRIORITY, DUE, PROJECT, TITLE.
+/// In a narrow pane the title matters most.
+const SHOWN_FROM: [u16; 6] = [0, 0, 56, 42, 68, 0];
 const EXAMPLE: &str = "Fix the login -p api -P high -d fri -t bug";
 
 pub fn draw(frame: &mut Frame, app: &mut App, today: NaiveDate) {
@@ -95,20 +98,25 @@ fn draw_tasks(frame: &mut Frame, app: &mut App, today: NaiveDate, area: Rect) {
     ];
 
     let selected = app.table.selected();
-    let rows = app
-        .tasks
-        .iter()
-        .enumerate()
-        .map(|(index, task)| task_row(task, today, selected == Some(index)));
-    let header = Row::new(["ID", "", "PRIORITY", "DUE", "PROJECT", "TITLE"]).style(style::DIM);
-    let table = Table::new(rows, widths)
+    let rows = app.tasks.iter().enumerate().map(|(index, task)| {
+        let cells = task_cells(task, today, selected == Some(index));
+        Row::new(only_shown(cells, area.width))
+    });
+    let header = ["ID", "", "PRIORITY", "DUE", "PROJECT", "TITLE"];
+    let header = Row::new(only_shown(header, area.width)).style(style::DIM);
+    let table = Table::new(rows, only_shown(widths, area.width))
         .header(header)
         .column_spacing(2)
         .row_highlight_style(Style::new().reversed());
     frame.render_stateful_widget(table, area, &mut app.table);
 }
 
-fn task_row(task: &Task, today: NaiveDate, selected: bool) -> Row<'_> {
+fn only_shown<T>(columns: [T; 6], width: u16) -> impl Iterator<Item = T> {
+    let columns = columns.into_iter().zip(SHOWN_FROM);
+    columns.filter_map(move |(column, from)| (width >= from).then_some(column))
+}
+
+fn task_cells(task: &Task, today: NaiveDate, selected: bool) -> [Cell<'_>; 6] {
     // Reversed colors would paint the selected row in patches, so it has none.
     let color = |style: anstyle::Style| match (selected, task.is_done()) {
         (true, _) => Style::new(),
@@ -122,7 +130,7 @@ fn task_row(task: &Task, today: NaiveDate, selected: bool) -> Row<'_> {
         let tags = format!("  {}", task.tags);
         title.push(Span::styled(tags, color(style::TAGS)));
     }
-    Row::new([
+    [
         Cell::from(Span::styled(task.id.to_string(), color(style::DIM))),
         Cell::from(Span::styled(
             if task.is_done() { "✓" } else { "" },
@@ -138,7 +146,7 @@ fn task_row(task: &Task, today: NaiveDate, selected: bool) -> Row<'_> {
             color(style::PROJECT),
         )),
         Cell::from(Line::from(title)),
-    ])
+    ]
 }
 
 /// The line where things are typed or confirmed.
@@ -219,6 +227,21 @@ mod tests {
         );
         assert!(!screen.contains("Three"), "{screen}");
         assert!(screen.contains("space done"), "{screen}");
+    }
+
+    #[test]
+    fn narrow_windows_keep_room_for_the_title() {
+        let mut app = app();
+        let wide = screen(&mut app, 68, 8);
+        assert!(
+            wide.contains("PRIORITY  DUE         PROJECT  TITLE"),
+            "{wide}"
+        );
+        let medium = screen(&mut app, 56, 8);
+        assert!(medium.contains("PRIORITY  DUE         TITLE"), "{medium}");
+        let narrow = screen(&mut app, 30, 8);
+        assert!(narrow.contains("ID     TITLE"), "{narrow}");
+        assert!(narrow.contains("1      One"), "{narrow}");
     }
 
     #[test]
