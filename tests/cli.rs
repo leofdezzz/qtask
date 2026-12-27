@@ -19,6 +19,10 @@ impl Qtask {
 
     fn command(&self, args: &[&str]) -> Command {
         let mut command = cargo_bin_cmd!("qtask");
+        // Its own configuration too, away from the one of whoever runs the tests.
+        for variable in ["XDG_CONFIG_HOME", "XDG_STATE_HOME", "HOME", "APPDATA"] {
+            command.env(variable, self.dir.path().join("home"));
+        }
         // The folder does not exist yet, so this also covers its creation.
         command.env("QTASK_DB", self.dir.path().join("data/qtask.db"));
         // Away from this repository, which would become the default project.
@@ -48,11 +52,14 @@ fn tasks_persist_and_show_all_their_fields() {
         "-d",
         "2099-01-15",
     ]);
-    assert_eq!(added, "Added #1 Fix login (api, high, due 2099-01-15)\n");
+    assert_eq!(
+        added,
+        "Added #1 Fix login (api, high, due Thu 15 Jan 2099)\n"
+    );
     assert_eq!(
         qtask.run(&["list"]),
-        "ID    PRIORITY  DUE         PROJECT  TITLE\n\
-         1     high      2099-01-15  api      Fix login\n"
+        "ID    PRIORITY  DUE          PROJECT  TITLE\n\
+         1     high      15 Jan 2099  api      Fix login\n"
     );
 }
 
@@ -225,4 +232,90 @@ fn errors_go_to_stderr_with_a_failure_code() {
         .assert()
         .code(2)
         .stderr(contains("expected YYYY-MM-DD"));
+}
+
+#[test]
+fn a_task_is_added_as_it_is_said() {
+    let qtask = Qtask::new();
+    qtask.run(&[
+        "add", "Pagar", "el", "alquiler", "cada", "mes", "@casa", "#dinero", "!",
+    ]);
+    let json = qtask.run(&["list", "--json"]);
+    let task = &serde_json::from_str::<Value>(&json).unwrap()[0];
+    assert_eq!(task["title"], "Pagar el alquiler");
+    assert_eq!(task["project"], "casa");
+    assert_eq!(task["priority"], "high");
+    assert_eq!(task["tags"][0], "dinero");
+    assert!(task["repeat"].as_str().unwrap().starts_with("1m"));
+
+    // The options win, and --raw takes the title as it is.
+    qtask.run(&[
+        "add",
+        "Demo tomorrow",
+        "-d",
+        "2099-01-15",
+        "--time",
+        "16:00",
+    ]);
+    qtask.run(&["add", "--raw", "Watch Black Friday"]);
+    let list = qtask.run(&["list"]);
+    assert!(list.contains("15 Jan 2099 16:00"), "{list}");
+    assert!(list.contains("Watch Black Friday"), "{list}");
+}
+
+#[test]
+fn several_tasks_can_be_added_at_once() {
+    let qtask = Qtask::new();
+    let mut command = qtask.command(&["add", "-", "-p", "home"]);
+    command
+        .write_stdin("Buy bread\n\n  Buy milk !\n")
+        .assert()
+        .success();
+    let list = qtask.run(&["list"]);
+    assert!(
+        list.contains("high") && list.contains("Buy bread"),
+        "{list}"
+    );
+    // One undo takes all of them back.
+    qtask.run(&["undo"]);
+    assert_eq!(qtask.run(&["list"]), "No tasks found.\n");
+}
+
+#[test]
+fn today_shows_what_is_due_and_undo_brings_it_back() {
+    let qtask = Qtask::new();
+    qtask.run(&["add", "Now", "today"]);
+    qtask.run(&["add", "Later", "+3d"]);
+    qtask.run(&["add", "Someday"]);
+    let today = qtask.run(&["today"]);
+    assert!(today.contains("Now") && !today.contains("Later") && !today.contains("Someday"));
+
+    qtask.run(&["done", "1"]);
+    let undone = qtask.run(&["undo"]);
+    assert!(
+        undone.starts_with("Not completed any more: #1 Now"),
+        "{undone}"
+    );
+    assert!(qtask.run(&["today"]).contains("Now"));
+}
+
+#[test]
+fn a_repeating_task_comes_back() {
+    let qtask = Qtask::new();
+    qtask.run(&["add", "Water plants", "--repeat", "2d", "-d", "2099-01-15"]);
+    let done = qtask.run(&["done", "1"]);
+    assert!(done.contains("Next is #2 Water plants"), "{done}");
+    assert!(done.contains("due Sat 17 Jan 2099, every 2 days"), "{done}");
+}
+
+#[test]
+fn connecting_needs_a_whole_address() {
+    let qtask = Qtask::new();
+    let missing = qtask.command(&["connect"]).assert().failure();
+    missing.stderr(contains("which panel?"));
+    let no_key = qtask
+        .command(&["connect", "http://127.0.0.1:1/"])
+        .assert()
+        .failure();
+    no_key.stderr(contains("no key"));
 }

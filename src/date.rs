@@ -2,17 +2,19 @@
 
 use chrono::{Datelike, Days, NaiveDate, Weekday};
 
-pub const FORMATS: &str = "YYYY-MM-DD, today, tomorrow, a weekday (fri) or an offset (+3d, +2w)";
+pub const FORMATS: &str =
+    "YYYY-MM-DD, day/month, today, tomorrow, a weekday (fri) or an offset (+3d, +2w)";
 
 /// `today` is a parameter so the result does not depend on the clock.
 pub fn parse(input: &str, today: NaiveDate) -> Result<NaiveDate, String> {
     let input = input.trim().to_lowercase();
 
     let date = match input.as_str() {
-        "today" => Some(today),
-        "tomorrow" => today.checked_add_days(Days::new(1)),
+        "today" | "hoy" => Some(today),
+        "tomorrow" | "mañana" | "manana" => today.checked_add_days(Days::new(1)),
         other => parse_offset(other, today)
             .or_else(|| parse_weekday(other, today))
+            .or_else(|| parse_slashes(other, today))
             .or_else(|| NaiveDate::parse_from_str(other, "%Y-%m-%d").ok()),
     };
 
@@ -31,6 +33,30 @@ fn parse_offset(input: &str, today: NaiveDate) -> Option<NaiveDate> {
     };
     let amount: u32 = amount.parse().ok()?;
     today.checked_add_days(Days::new(u64::from(amount) * days_per_unit))
+}
+
+/// `15/1` or `15/1/2027`, the day first. Only when that is impossible is it the month: `1/15`.
+pub fn parse_slashes(input: &str, today: NaiveDate) -> Option<NaiveDate> {
+    let parts: Vec<u32> = input
+        .split('/')
+        .map(|part| part.parse().ok())
+        .collect::<Option<_>>()?;
+    let on = |day, month| match parts.get(2) {
+        Some(&year) => NaiveDate::from_ymd_opt(year.try_into().ok()?, month, day),
+        None => this_or_next_year(month, day, today),
+    };
+    match parts[..] {
+        [first, second] | [first, second, _] => on(first, second).or_else(|| on(second, first)),
+        _ => None,
+    }
+}
+
+/// The next time that day comes, today included.
+pub fn this_or_next_year(month: u32, day: u32, today: NaiveDate) -> Option<NaiveDate> {
+    // Up to eight years ahead, for 29 February.
+    (today.year()..=today.year() + 8)
+        .filter_map(|year| NaiveDate::from_ymd_opt(year, month, day))
+        .find(|date| *date >= today)
 }
 
 /// The next such weekday, never today: on a Friday, "fri" is a week away.
@@ -75,6 +101,15 @@ mod tests {
     }
 
     #[test]
+    fn day_and_month_are_never_in_the_past() {
+        assert_eq!(parsed("30/12"), "2026-12-30");
+        assert_eq!(parsed("15/1"), "2027-01-15");
+        assert_eq!(parsed("1/15"), "2027-01-15");
+        assert_eq!(parsed("29/2"), "2028-02-29");
+        assert_eq!(parsed("15/1/2030"), "2030-01-15");
+    }
+
+    #[test]
     fn rejects_what_it_does_not_understand() {
         for input in [
             "",
@@ -83,6 +118,9 @@ mod tests {
             "26-12-30",
             "+d",
             "+-1d",
+            "31/2",
+            "1/2/3/4",
+            "15/1/27",
             "+4000000000w",
         ] {
             assert!(parse(input, today()).is_err(), "{input:?} was accepted");

@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- The two machines of the README and of the website. The class of the body picks the picture. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>devices</title>
+    <style>
+      @font-face { font-family: Barlow; font-weight: 500; src: url(../../src/web/page/barlow-500.woff2); }
+      @font-face { font-family: Barlow; font-weight: 600; src: url(../../src/web/page/barlow-600.woff2); }
+      body { position: relative; overflow: hidden; margin: 0; color: #17202e; font-family: Barlow; }
+      .scene { position: absolute; width: 1500px; height: 760px; transform-origin: 0 0; }
+      .hero, .social { background: #ffcf1a; }
+      .hero .scene { left: 50px; top: 60px; }
+      .cut .scene { left: 0; top: 10px; }
+      .social .scene { left: 486px; top: 112px; transform: scale(0.57); }
+      .monitor { position: absolute; left: 0; top: 0; }
+      .monitor .screen { width: 1000px; border: 14px solid #17202e; border-bottom-width: 18px; border-radius: 16px; }
+      .stand { width: 190px; height: 62px; margin: 0 auto; background: #0f1621; clip-path: polygon(12% 0, 88% 0, 94% 100%, 6% 100%); }
+      .foot { width: 340px; height: 12px; margin: 0 auto; border-radius: 6px 6px 2px 2px; background: #17202e; }
+      .laptop { position: absolute; right: 0; bottom: 29px; }
+      .laptop .screen { width: 660px; margin: 0 48px; border: 12px solid #17202e; border-bottom-width: 16px; border-radius: 14px 14px 0 0; box-shadow: -14px 0 40px rgb(18 25 36 / 0.28); }
+      .base { height: 20px; border-radius: 3px 3px 14px 14px; background: linear-gradient(#5c6878, #2b3647); }
+      .screen { overflow: hidden; background: #17202e; }
+      .screen img { display: block; width: 100%; }
+      .words { position: absolute; left: 60px; top: 104px; width: 390px; }
+      .words img { width: 104px; margin-left: -14px; }
+      .words h1 { margin: 18px 0 0; font: 600 96px/1 Barlow; letter-spacing: -1px; }
+      .words p { margin: 22px 0 0; font: 500 36px/1.2 Barlow; text-wrap: balance; }
+      body:not(.social) .words { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="words">
+      <img src="../../src/web/page/icon.svg" alt="" />
+      <h1>qtask</h1>
+      <p>Your tasks and your PC, on the screen next to you</p>
+    </div>
+    <div class="scene">
+      <div class="monitor">
+        <div class="screen"><img src="../../docs/images/tasks.webp" alt="" /></div>
+        <div class="stand"></div>
+        <div class="foot"></div>
+      </div>
+      <div class="laptop">
+        <div class="screen"><img src="../../docs/images/panel.webp" alt="" /></div>
+        <div class="base"></div>
+      </div>
+    </div>
+  </body>
+</html>

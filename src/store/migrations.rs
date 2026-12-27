@@ -19,6 +19,17 @@ const MIGRATIONS: &[&str] = &[
     ",
     // Space separated, which is why a tag cannot contain spaces.
     "ALTER TABLE tasks ADD COLUMN tags TEXT NOT NULL DEFAULT '';",
+    "
+    ALTER TABLE tasks ADD COLUMN time TEXT;   -- HH:MM, only with a due date
+    ALTER TABLE tasks ADD COLUMN repeat TEXT; -- 1d, 2w, 1m31, weekdays; only with a due date
+    -- What each change needs to be reverted: one row per task, the same step for all of them.
+    CREATE TABLE undo (
+        step    INTEGER NOT NULL,
+        action  TEXT    NOT NULL,
+        task_id INTEGER NOT NULL,
+        before  TEXT              -- JSON; NULL if the task did not exist
+    ) STRICT;
+    ",
 ];
 
 pub fn run(conn: &mut Connection) -> Result<()> {
