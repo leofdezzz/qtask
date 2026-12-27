@@ -141,13 +141,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { how: the script, os: ubuntu-latest, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
-          - { how: the script, os: ubuntu-24.04-arm, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
-          - { how: the script, os: macos-latest, run: "sh docs/install.sh && ~/.local/bin/qtask --version" }
           - how: the script
+            os: ubuntu-latest
+            run: &script >-
+              curl -fsSL https://leofdezzz.github.io/qtask/install.sh | sh &&
+              ~/.local/bin/qtask --version
+          - { how: the script, os: ubuntu-24.04-arm, run: *script }
+          - { how: the script, os: macos-latest, run: *script }
+          - how: PowerShell
             os: windows-latest
             run: >-
-              pwsh -File docs/install.ps1 &&
+              pwsh -Command "irm https://leofdezzz.github.io/qtask/install.ps1 | iex" &&
+              "$LOCALAPPDATA/Programs/qtask/qtask.exe" --version
+          - how: Windows PowerShell
+            os: windows-latest
+            run: >-
+              powershell -Command "irm https://leofdezzz.github.io/qtask/install.ps1 | iex" &&
               "$LOCALAPPDATA/Programs/qtask/qtask.exe" --version
           - how: Homebrew
             os: macos-latest
