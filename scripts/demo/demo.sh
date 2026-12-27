@@ -20,7 +20,6 @@ cd "$folder"
 export HOME="$PWD/home" XDG_CONFIG_HOME="$PWD/home/config" XDG_STATE_HOME="$PWD/home/state"
 export QTASK_DB="$PWD/qtask.db"
 
-# shellcheck disable=SC2016 # None of these is meant to expand.
 "$qtask" add - <<'TASKS'
 Renew the TLS certificate +0d ! #ops @api
 Review pull request #42 today at 16:00 @web
@@ -51,4 +50,5 @@ printf '{"note":"Standup moved to 10:15\\nAsk for access to staging","day":"%s",
     "$(date +%F)" > "$XDG_STATE_HOME/qtask/state.json"
 
 # With another name for the machine, because it appears in the pictures.
+# shellcheck disable=SC2016 # The inner shell expands it.
 exec unshare -Ur --uts sh -c 'hostname laptop; exec "$1" panel' sh "$qtask"
