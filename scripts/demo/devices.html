@@ -13,19 +13,26 @@
       .hero .scene { left: 50px; top: 60px; }
       .cut .scene { left: 0; top: 10px; }
       .social .scene { left: 486px; top: 112px; transform: scale(0.57); }
+      .sync { background: #ffcf1a; }
+      .sync .scene { left: 50px; top: 50px; height: 716px; }
       .monitor { position: absolute; left: 0; top: 0; }
       .monitor .screen { width: 1000px; border: 14px solid #17202e; border-bottom-width: 18px; border-radius: 16px; }
       .stand { width: 190px; height: 62px; margin: 0 auto; background: #0f1621; clip-path: polygon(12% 0, 88% 0, 94% 100%, 6% 100%); }
       .foot { width: 340px; height: 12px; margin: 0 auto; border-radius: 6px 6px 2px 2px; background: #17202e; }
       .laptop { position: absolute; right: 0; bottom: 29px; }
       .laptop .screen { width: 660px; margin: 0 48px; border: 12px solid #17202e; border-bottom-width: 16px; border-radius: 14px 14px 0 0; box-shadow: -14px 0 40px rgb(18 25 36 / 0.28); }
+      .sync .monitor .screen { width: 900px; height: 610px; }
+      .sync .laptop { bottom: 0; }
+      .sync .laptop .screen { width: 650px; height: 470px; margin: 0 34px; }
+      .sync .screen img { visibility: hidden; }
       .base { height: 20px; border-radius: 3px 3px 14px 14px; background: linear-gradient(#5c6878, #2b3647); }
       .screen { overflow: hidden; background: #17202e; }
       .screen img { display: block; width: 100%; }
       .words { position: absolute; left: 60px; top: 104px; width: 390px; }
-      .words img { width: 104px; margin-left: -14px; }
-      .words h1 { margin: 18px 0 0; font: 600 96px/1 Barlow; letter-spacing: -1px; }
-      .words p { margin: 22px 0 0; font: 500 36px/1.2 Barlow; text-wrap: balance; }
+      .words img { width: 72px; margin: 0 4px -20px -10px; }
+      .words h1 { display: inline; font: 600 56px/1 Barlow; }
+      .words p { margin: 40px 0 0; font: 600 74px/1 Barlow; letter-spacing: -1px; text-wrap: balance; }
+      .words small { display: block; margin-top: 28px; font: 500 27px/1.25 Barlow; }
       body:not(.social) .words { display: none; }
     </style>
   </head>
@@ -33,7 +40,8 @@
     <div class="words">
       <img src="../../src/web/page/icon.svg" alt="" />
       <h1>qtask</h1>
-      <p>Your tasks and your PC, on the screen next to you</p>
+      <p>Give your old laptop a job</p>
+      <small>Your tasks, your focus and your PC, on the screen next to you</small>
     </div>
     <div class="scene">
       <div class="monitor">

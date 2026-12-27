@@ -1,23 +1,24 @@
 <p align="center">
-  <a href="https://leofdezzz.github.io/qtask/es/"><img src="docs/images/hero.webp" alt="Un monitor con la lista de tareas de qtask en el navegador y, al lado, un portátil con el panel: reloj, tiempo, tareas, foco y la carga del PC"></a>
+  <a href="https://leofdezzz.github.io/qtask/es/"><img src="docs/images/sync.gif" alt="Al escribir una tarea en el navegador del PC, aparece enseguida en el panel del portátil, y lo mismo pasa con el foco al empezarlo"></a>
 </p>
 
 <h1 align="center">qtask</h1>
 
-<p align="center">Tus tareas y tu PC, en la pantalla de al lado.</p>
+<p align="center"><b>Dale trabajo a tu portátil viejo.</b><br>Tus tareas, tu foco y tu PC, en la pantalla de al lado.</p>
 
 <p align="center">
   <a href="https://github.com/leofdezzz/qtask/releases/latest"><img src="https://img.shields.io/github/v/release/leofdezzz/qtask?color=ffcf1a&labelColor=17202e" alt="Última versión"></a>
   <a href="https://github.com/leofdezzz/qtask/actions/workflows/ci.yml"><img src="https://github.com/leofdezzz/qtask/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-17202e" alt="Linux, macOS y Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-17202e" alt="Licencia MIT"></a>
+  <a href="https://ratatui.rs"><img src="https://img.shields.io/badge/hecho_con-Ratatui-17202e?labelColor=17202e&color=ffcf1a" alt="Hecho con Ratatui"></a>
 </p>
 
 <p align="center"><a href="README.md">English</a> | <b>Español</b> | <a href="https://leofdezzz.github.io/qtask/es/">Web</a></p>
 
-Convierte un portátil que te sobre en un panel con lo que toca, el foco en el que estás y cómo va tu
-PC. Manéjalo todo desde el navegador del PC en el que trabajas, desde el móvil o desde cualquier
-terminal.
+qtask convierte un portátil que te sobre en una segunda pantalla con lo que toca, el foco en el que
+estás y cómo va tu PC. Escribe una tarea en el navegador del PC en el que trabajas, en el móvil o en
+cualquier terminal, y aparece en el portátil. Con un solo equipo funciona igual de bien.
 
 - **Tareas como las dirías.** `Llamar al banco el viernes a las 16:00 @casa`, en español o en inglés.
 - **Un monitor del sistema de verdad.** Dice qué va mal, desde cuándo y qué programa tiene la culpa.
@@ -103,11 +104,11 @@ que tienen hora mandan una notificación. Pega una lista y cada línea será una
 
 ### Mira qué va mal, y quién tiene la culpa
 
-![La página del sistema: una frase que dice que todo va bien, y gráficos del procesador, la memoria, la gráfica y la temperatura](docs/images/system.webp)
+![La página del sistema con un aviso en inglés, «Memoria casi llena: 96 %, sobre todo por firefox», y gráficos del procesador, la memoria, la gráfica y la temperatura](docs/images/system.webp)
 
 El procesador y cada uno de sus hilos, la memoria, gráficas NVIDIA y AMD, la temperatura, la red, los
 discos y los procesos, durante la última hora y de todos los equipos que conectes. Cuando algo llega
-a su límite, lo dice la primera línea: _Memoria casi llena, 97 %, sobre todo por firefox_. Después
+a su límite, lo dice la primera línea: _Memoria casi llena: 96 %, sobre todo por firefox_. Después
 queda en la lista de avisos, con sus horas.
 
 ### Léelo desde el otro lado de la mesa
@@ -253,6 +254,8 @@ una cafetería.
 
 Los avisos, las ideas y los pull requests son bienvenidos: mira [CONTRIBUTING.md](CONTRIBUTING.md).
 Lo que cambia en cada versión está en el [changelog](CHANGELOG.md).
+
+Si qtask le ha dado una segunda vida a un portátil tuyo, una estrella ayuda a que otros lo encuentren.
 
 Licencia [MIT](LICENSE). La página usa la tipografía [Barlow](https://github.com/jpt/barlow), con la
 [Open Font License](licenses/Barlow-OFL.txt).

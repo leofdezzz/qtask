@@ -2,9 +2,11 @@
 //
 // Usage: node shot.mjs ADDRESS SHOTS.json
 // Each shot: { "file", "width", "height", "dark", "scale", "language", "transparent",
-//              "steps": [JavaScript, ...] }
+//              "steps": [JavaScript, ...], "pause" }
+// With "frames", a prefix, each step leaves an image of the page, and what the command in "beside"
+// prints at that moment.
 
-import { spawn } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +16,10 @@ const [address, list] = process.argv.slice(2);
 const profile = mkdtempSync(join(tmpdir(), "qtask-shot-"));
 const chrome = spawn(
   process.env.CHROME ?? "google-chrome-stable",
-  ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--hide-scrollbars", "about:blank"],
+  [
+    "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--hide-scrollbars",
+    "about:blank",
+  ],
   { stdio: ["ignore", "ignore", "pipe"] },
 );
 const endpoint = await new Promise((resolve) => {
@@ -65,7 +70,7 @@ try {
     await send("Page.bringToFront");
     await send("Page.navigate", { url: shot.address ?? address });
     await sleep(1200);
-    for (const step of shot.steps ?? []) {
+    for (const [number, step] of (shot.steps ?? []).entries()) {
       const { result, exceptionDetails } = await send("Runtime.evaluate", {
         expression: `(async () => { ${step} })()`,
         awaitPromise: true,
@@ -73,7 +78,19 @@ try {
       });
       if (exceptionDetails) console.log(shot.file, "STEP", exceptionDetails.exception?.description);
       if (result?.value !== undefined) console.log(shot.file, JSON.stringify(result.value));
-      await sleep(450);
+      await sleep(shot.pause ?? 450);
+      if (shot.frames) {
+        const name = shot.frames + String(number).padStart(3, "0");
+        // Chrome sometimes waits for a change in the page that never comes: make one, and insist.
+        let picture;
+        while (!picture) {
+          await send("Runtime.evaluate", { expression: "document.body.style.outline = `0 solid rgb(${Date.now() % 255} 0 0)`" });
+          picture = await Promise.race([send("Page.captureScreenshot", { format: "png" }), sleep(1000)]);
+        }
+        const { data } = picture;
+        writeFileSync(`${name}.png`, Buffer.from(data, "base64"));
+        writeFileSync(`${name}.txt`, execSync(shot.beside));
+      }
     }
     if (shot.file) {
       const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: Boolean(shot.whole) });

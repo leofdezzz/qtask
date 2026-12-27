@@ -3,13 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>qtask: your tasks and your PC, on the screen next to you</title>
+    <title>qtask: give your old laptop a job</title>
     <meta name="description" content="Turn a spare laptop into a panel with your tasks, your focus and how your PC is doing. Free, open source, for Linux, macOS and Windows." />
     <meta name="theme-color" content="#ffcf1a" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="qtask: your tasks and your PC, on the screen next to you" />
+    <meta property="og:url" content="https://leofdezzz.github.io/qtask/" />
+    <meta property="og:title" content="qtask: give your old laptop a job" />
     <meta property="og:description" content="Turn a spare laptop into a panel with your tasks, your focus and how your PC is doing. Free, open source, for Linux, macOS and Windows." />
     <meta property="og:image" content="https://leofdezzz.github.io/qtask/images/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://leofdezzz.github.io/qtask/" />
     <link rel="alternate" hreflang="es" href="https://leofdezzz.github.io/qtask/es/" />
@@ -25,8 +28,8 @@
         <a href="https://github.com/leofdezzz/qtask">GitHub</a>
         <a href="es/" lang="es" hreflang="es">Español</a>
       </nav>
-      <h1>Your tasks and your PC, on the screen next to you</h1>
-      <p>qtask turns a spare laptop into a panel with what is due, the focus you are in and how your PC is doing. You run it all from the browser of the PC you work on.</p>
+      <h1>Give your old laptop a job</h1>
+      <p>qtask turns it into a second screen with your tasks, your focus and how your PC is doing. Write in the browser of the PC you work on, and it shows up on the laptop.</p>
       <div class="get">
         <div class="command">
           <code data-windows="irm https://leofdezzz.github.io/qtask/install.ps1 | iex">curl -fsSL https://leofdezzz.github.io/qtask/install.sh | sh</code>
@@ -34,10 +37,32 @@
         </div>
         <a href="#install">Other ways to install it</a>
       </div>
-      <img class="devices" src="images/devices.webp" width="2400" height="1186" alt="A monitor with the task list of qtask in the browser, and next to it a laptop with the panel: clock, weather, tasks, focus and the load of the PC" />
+      <div class="film">
+        <video src="images/sync.mp4" poster="images/sync.webp" width="1920" height="978" autoplay muted loop playsinline aria-label="Writing a task in the browser of the PC: it appears at once in the panel of the laptop, and so does the focus when it starts"></video>
+        <button type="button" data-play="Play">Pause</button>
+      </div>
     </header>
 
     <main>
+      <section>
+        <h2>Three steps, one of them optional</h2>
+        <ol class="steps">
+          <li>
+            <h3>On the laptop</h3>
+            <p>Run <code>qtask panel</code>, then press <kbd>r</kbd> and <kbd>Enter</kbd>. It shows an address, and a code for your phone.</p>
+          </li>
+          <li>
+            <h3>On your PC</h3>
+            <p>Open that address in the browser. There is nothing to install to manage your tasks.</p>
+          </li>
+          <li>
+            <h3>To watch your PC too</h3>
+            <p>Install qtask on it and run the <code>qtask connect</code> command that the panel shows.</p>
+          </li>
+        </ol>
+        <p>No spare laptop? <code>qtask web</code> and <code>qtask panel</code> work just as well on a single machine.</p>
+      </section>
+
       <section>
         <h2>Write it the way you say it</h2>
         <p>One line is enough, in English or in Spanish. While you type, qtask shows what it has understood. It works the same in the browser, in the panel and in the command line, and anything can be undone.</p>
@@ -82,8 +107,8 @@
 
       <section>
         <h2>It tells you what is wrong, and which program is behind it</h2>
-        <p>Processor, memory, graphics card, temperature, network and disks, over the last hour. When something reaches its limit, the first line says so: “Memory almost full, 97 %, mostly firefox”. Afterwards it stays in the list of warnings, with its times.</p>
-        <img class="shot" src="images/system.webp" width="2560" height="2000" loading="lazy" alt="The system page: a sentence saying that everything is fine, and charts of the processor, the memory, the graphics card and the temperature" />
+        <p>Processor, memory, graphics card, temperature, network and disks, over the last hour. When something reaches its limit, the first line says so: “Memory almost full: 96 %, mostly firefox”. Afterwards it stays in the list of warnings, with its times.</p>
+        <img class="shot" src="images/system.webp" width="2560" height="2000" loading="lazy" alt="The system page with a warning, “Memory almost full: 96 %, mostly firefox”, and charts of the processor, the memory, the graphics card and the temperature" />
       </section>
 
       <section>
@@ -213,7 +238,7 @@
 
     <footer>
       <p>qtask is free software, under the MIT license.</p>
-      <a href="https://github.com/leofdezzz/qtask">Source code</a>
+      <a href="https://github.com/leofdezzz/qtask">Star it on GitHub</a>
       <a href="https://github.com/leofdezzz/qtask/blob/main/CHANGELOG.md">What is new</a>
       <a href="https://github.com/leofdezzz/qtask/issues/new/choose">Report a problem</a>
     </footer>

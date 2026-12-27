@@ -1,22 +1,24 @@
 <p align="center">
-  <a href="https://leofdezzz.github.io/qtask/"><img src="docs/images/hero.webp" alt="A monitor with the task list of qtask in the browser, and next to it a laptop with the panel: clock, weather, tasks, focus and the load of the PC"></a>
+  <a href="https://leofdezzz.github.io/qtask/"><img src="docs/images/sync.gif" alt="Writing a task in the browser of the PC: it appears at once in the panel of the laptop, and so does the focus when it starts"></a>
 </p>
 
 <h1 align="center">qtask</h1>
 
-<p align="center">Your tasks and your PC, on the screen next to you.</p>
+<p align="center"><b>Give your old laptop a job.</b><br>Your tasks, your focus and your PC, on the screen next to you.</p>
 
 <p align="center">
   <a href="https://github.com/leofdezzz/qtask/releases/latest"><img src="https://img.shields.io/github/v/release/leofdezzz/qtask?color=ffcf1a&labelColor=17202e" alt="Latest release"></a>
   <a href="https://github.com/leofdezzz/qtask/actions/workflows/ci.yml"><img src="https://github.com/leofdezzz/qtask/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-17202e" alt="Linux, macOS and Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17202e" alt="MIT license"></a>
+  <a href="https://ratatui.rs"><img src="https://img.shields.io/badge/built_with-Ratatui-17202e?labelColor=17202e&color=ffcf1a" alt="Built with Ratatui"></a>
 </p>
 
 <p align="center"><b>English</b> | <a href="README.es.md">Español</a> | <a href="https://leofdezzz.github.io/qtask/">Website</a></p>
 
-Turn a spare laptop into a panel with what is due, the focus you are in and how your PC is doing.
-Run it all from the browser of the PC you work on, from your phone or from any terminal.
+qtask turns a spare laptop into a second screen with what is due, the focus you are in and how your PC
+is doing. Write a task in the browser of the PC you work on, on your phone or in any terminal, and it
+shows up on the laptop. With a single machine it works just as well.
 
 - **Tasks as you say them.** `Call the bank friday at 16:00 @home`, in English or in Spanish.
 - **A real system monitor.** It says what is wrong, since when, and which program is behind it.
@@ -102,11 +104,11 @@ Paste a list and each line becomes a task.
 
 ### Know what is wrong, and who is behind it
 
-![The system page: a sentence saying that everything is fine, and charts of the processor, memory, graphics card and temperature](docs/images/system.webp)
+![The system page with a warning, "Memory almost full: 96 %, mostly firefox", and charts of the processor, memory, graphics card and temperature](docs/images/system.webp)
 
 Processor and each of its threads, memory, NVIDIA and AMD graphics cards, temperature, network,
 disks and processes, over the last hour and for as many machines as you connect. When something
-reaches its limit, the first line says it: _Memory almost full, 97 %, mostly firefox_. Later it stays
+reaches its limit, the first line says it: _Memory almost full: 96 %, mostly firefox_. Later it stays
 in the list of warnings, with its times.
 
 ### Read it from the other side of the desk
@@ -251,6 +253,8 @@ home, not in the network of a café.
 
 Reports, ideas and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). What changes in
 each version is in the [changelog](CHANGELOG.md).
+
+If qtask has given a laptop of yours a second life, a star helps other people find it.
 
 [MIT](LICENSE) license. The page uses the [Barlow](https://github.com/jpt/barlow) typeface, under the
 [Open Font License](licenses/Barlow-OFL.txt).

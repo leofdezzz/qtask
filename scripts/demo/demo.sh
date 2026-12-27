@@ -1,18 +1,20 @@
 #!/bin/sh
 # Opens a panel with invented tasks, away from the real ones, for the pictures of the README.
 #
-# Usage: scripts/demo/demo.sh QTASK NEW_FOLDER, in a terminal of 170x46.
+# Usage: scripts/demo/demo.sh QTASK NEW_FOLDER [PORT], in a terminal of 170x46.
 #
 # Then, in other terminals:
-#   scripts/demo/feed.py http://127.0.0.1:8123/#demo2345      a PC with invented figures
+#   scripts/demo/feed.py http://127.0.0.1:8123/#demo2345      a PC with invented figures; --leak for a warning
 #   scripts/demo/term.py CAPTURE.txt panel.png --plain         tmux capture-pane -e -p, as an image
 #   scripts/demo/record.py QTASK FOLDER/qtask.db demo.gif      the animation
+#   scripts/demo/sync.py ADDRESS TMUX_SOCKET sync.gif sync.mp4  the page and the panel at once, in 100x34
 #   node scripts/demo/shot.mjs ADDRESS SHOTS.json              the page, and devices.html
 
 set -eu
 
 qtask=$(realpath "$1")
 folder=$2
+port=${3:-8123}
 mkdir "$folder" # It has to be new.
 mkdir -p "$folder/home/config/qtask" "$folder/home/state/qtask"
 cd "$folder"
@@ -33,13 +35,13 @@ Look for a lighter keyboard !low @home
 TASKS
 "$qtask" edit 1 --due "$(date -d '3 days ago' +%F)"
 
-cat > "$XDG_CONFIG_HOME/qtask/config.toml" <<'CONFIG'
+cat > "$XDG_CONFIG_HOME/qtask/config.toml" <<CONFIG
 language = "en"
 [panel]
 keep_awake = false
 [web]
 enabled = true
-port = 8123
+port = $port
 key = "demo2345"
 [weather]
 name = "Tokyo"
