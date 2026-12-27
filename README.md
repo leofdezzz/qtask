@@ -46,7 +46,7 @@ irm https://leofdezzz.github.io/qtask/install.ps1 | iex
 | Scoop                 | `scoop install https://raw.githubusercontent.com/leofdezzz/qtask/main/bucket/qtask.json`                            |
 | Debian, Ubuntu        | `curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.deb`<br>`sudo apt install ./qtask-x86_64.deb` |
 | Fedora                | `sudo dnf install https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.rpm`                    |
-| Arch, Omarchy         | `sudo pacman -U https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst`              |
+| Arch, Omarchy         | `curl -fsSLO https://github.com/leofdezzz/qtask/releases/latest/download/qtask-x86_64.pkg.tar.zst`<br>`sudo pacman -U ./qtask-x86_64.pkg.tar.zst`              |
 | cargo-binstall        | `cargo binstall --git https://github.com/leofdezzz/qtask qtask`                                                    |
 | Cargo, from source    | `cargo install --locked --git https://github.com/leofdezzz/qtask`                                                  |
 
