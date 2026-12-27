@@ -63,8 +63,8 @@ mod tests {
 
     #[test]
     fn ignores_a_repository_in_the_home_folder() {
-        let temp = temp_dir_with(&["leo/.git", "leo/notes"]);
-        let home = temp.path().join("leo");
+        let temp = temp_dir_with(&["home/.git", "home/notes"]);
+        let home = temp.path().join("home");
         assert_eq!(project_of(&home.join("notes"), Some(&home)), None);
     }
 
