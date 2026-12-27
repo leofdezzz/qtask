@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "description": "Tasks, focus and your PC's health on the screen next to you",
+    "homepage": "https://github.com/leofdezzz/qtask",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/leofdezzz/qtask/releases/download/v0.2.0/qtask-x86_64-pc-windows-msvc.zip",
+            "hash": "19911dcf2a8518ebbdc5e1f04feff5cf7623d354e7b3c79ab0499427cab7e0b3",
+            "extract_dir": "qtask-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": "qtask.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/leofdezzz/qtask/releases/download/v$version/qtask-x86_64-pc-windows-msvc.zip"
+            }
+        }
+    }
+}
