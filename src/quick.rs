@@ -548,14 +548,14 @@ fn day_month(day: &str, name: &str, year: Option<&str>, today: NaiveDate) -> Opt
 /// Without "mar", "sat", "sun" or "dom", which are also ordinary words.
 fn weekday(word: &str) -> Option<Weekday> {
     Some(match word {
-        "monday" | "mondays" | "mon" | "lunes" | "lun" => Weekday::Mon,
-        "tuesday" | "tuesdays" | "tue" | "martes" => Weekday::Tue,
-        "wednesday" | "wednesdays" | "wed" | "miercoles" | "mie" => Weekday::Wed,
-        "thursday" | "thursdays" | "thu" | "jueves" | "jue" => Weekday::Thu,
-        "friday" | "fridays" | "fri" | "viernes" | "vie" => Weekday::Fri,
-        "saturday" | "saturdays" | "sabado" | "sabados" | "sab" => Weekday::Sat,
-        "sunday" | "sundays" | "domingo" | "domingos" => Weekday::Sun,
-        _ => return None,
+        "monday" | "mondays" | "mon" => Weekday::Mon,
+        "tuesday" | "tuesdays" | "tue" => Weekday::Tue,
+        "wednesday" | "wednesdays" | "wed" => Weekday::Wed,
+        "thursday" | "thursdays" | "thu" => Weekday::Thu,
+        "friday" | "fridays" | "fri" => Weekday::Fri,
+        "saturday" | "saturdays" => Weekday::Sat,
+        "sunday" | "sundays" => Weekday::Sun,
+        _ => return date::spanish_weekday(word),
     })
 }
 
@@ -730,6 +730,8 @@ mod tests {
             "Prepare the Friday meeting",
             "Ir a ver el mar",
             "Fix the DOM",
+            "We sat",
+            "See the sun",
             "Correr por la mañana",
             "Finish part 1/2",
             "Read 1984",
