@@ -119,7 +119,7 @@ pub struct AddArgs {
     #[arg(short = 'P', long, value_enum)]
     pub priority: Option<Priority>,
 
-    /// Due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, +3d, +2w
+    /// Due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, viernes, +3d, +2w
     #[arg(short, long, value_name = "DATE", value_parser = parse_due)]
     pub due: Option<NaiveDate>,
 
@@ -269,7 +269,7 @@ pub struct EditArgs {
     #[arg(short = 'P', long, value_enum)]
     pub priority: Option<Priority>,
 
-    /// New due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, +3d, +2w
+    /// New due date: YYYY-MM-DD, 15/1, today, tomorrow, fri, viernes, +3d, +2w
     #[arg(short, long, value_name = "DATE", value_parser = parse_due)]
     pub due: Option<NaiveDate>,
 

@@ -2,8 +2,10 @@
 
 use chrono::{Datelike, Days, NaiveDate, Weekday};
 
+use crate::text::fold;
+
 pub const FORMATS: &str =
-    "YYYY-MM-DD, day/month, today, tomorrow, a weekday (fri) or an offset (+3d, +2w)";
+    "YYYY-MM-DD, day/month, today, tomorrow, a weekday (fri, viernes) or an offset (+3d, +2w)";
 
 /// `today` is a parameter so the result does not depend on the clock.
 pub fn parse(input: &str, today: NaiveDate) -> Result<NaiveDate, String> {
@@ -59,9 +61,26 @@ pub fn this_or_next_year(month: u32, day: u32, today: NaiveDate) -> Option<Naive
         .find(|date| *date >= today)
 }
 
+/// Spanish names after folding. Leave out "mar" and "dom", as in quick task text.
+pub fn spanish_weekday(word: &str) -> Option<Weekday> {
+    Some(match word {
+        "lunes" | "lun" => Weekday::Mon,
+        "martes" => Weekday::Tue,
+        "miercoles" | "mie" => Weekday::Wed,
+        "jueves" | "jue" => Weekday::Thu,
+        "viernes" | "vie" => Weekday::Fri,
+        "sabado" | "sabados" | "sab" => Weekday::Sat,
+        "domingo" | "domingos" => Weekday::Sun,
+        _ => return None,
+    })
+}
+
 /// The next such weekday, never today: on a Friday, "fri" is a week away.
 fn parse_weekday(input: &str, today: NaiveDate) -> Option<NaiveDate> {
-    let weekday: Weekday = input.parse().ok()?;
+    let weekday = input
+        .parse()
+        .ok()
+        .or_else(|| spanish_weekday(&fold(input)))?;
     today
         .iter_days()
         .skip(1)
@@ -97,7 +116,35 @@ mod tests {
     #[test]
     fn weekdays_are_always_in_the_future() {
         assert_eq!(parsed("fri"), "2027-01-01");
+        assert_eq!(parsed("sat"), "2027-01-02");
+        assert_eq!(parsed("SUN"), "2027-01-03");
         assert_eq!(parsed("wednesday"), "2027-01-06");
+    }
+
+    #[test]
+    fn spanish_weekdays_and_abbreviations() {
+        for (input, expected) in [
+            ("lunes", "2027-01-04"),
+            ("lun", "2027-01-04"),
+            ("martes", "2027-01-05"),
+            ("MIÉRCOLES", "2027-01-06"),
+            ("miercoles", "2027-01-06"),
+            ("mié", "2027-01-06"),
+            ("mie", "2027-01-06"),
+            ("jueves", "2026-12-31"),
+            ("jue", "2026-12-31"),
+            ("viernes", "2027-01-01"),
+            ("Vie", "2027-01-01"),
+            ("sábado", "2027-01-02"),
+            ("sabado", "2027-01-02"),
+            ("sábados", "2027-01-02"),
+            ("SÁB", "2027-01-02"),
+            ("sab", "2027-01-02"),
+            ("domingo", "2027-01-03"),
+            ("domingos", "2027-01-03"),
+        ] {
+            assert_eq!(parsed(input), expected, "{input}");
+        }
     }
 
     #[test]
@@ -114,6 +161,10 @@ mod tests {
         for input in [
             "",
             "someday",
+            "mar",
+            "dom",
+            "fridays",
+            "frí",
             "2026-02-30",
             "26-12-30",
             "+d",

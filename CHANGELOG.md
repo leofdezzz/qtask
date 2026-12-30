@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - English times such as `half past 4` and `quarter past 9` are understood in quick task text.
 
+### Fixed
+
+- `qtask add` and `qtask edit` now accept Spanish weekdays such as `viernes` and `mié` with `--due`.
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed
