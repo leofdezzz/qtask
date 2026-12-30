@@ -387,6 +387,10 @@ fn time_phrase(words: &[&str]) -> Option<Time> {
             };
             clock(&format!("{hour}:{minutes:02}"), true)
         }
+        [part @ ("half" | "quarter"), "past", hour] => {
+            let minutes = if *part == "half" { 30 } else { 15 };
+            clock(&format!("{hour}:{minutes:02}"), true)
+        }
         [hour, "de", "la", part] if is_marked => {
             let half = match *part {
                 "manana" | "madrugada" => "am",
@@ -672,6 +676,13 @@ mod tests {
             ("Meeting 4:30pm", "Meeting | 2026-12-27 16:30"),
             ("Reunión mañana a las 10", "Reunión | 2026-12-28 10:00"),
             ("Reunión a las 5 y media", "Reunión | 2026-12-27 17:30"),
+            ("Meeting at half past 4", "Meeting | 2026-12-27 16:30"),
+            (
+                "Meeting tomorrow at quarter past 9",
+                "Meeting | 2026-12-28 09:15",
+            ),
+            ("Meeting quarter past 4", "Meeting | 2026-12-27 16:15"),
+            ("Meeting half past 8", "Meeting | 2026-12-28 08:30"),
             (
                 "Vuelo el jueves a las 7 de la mañana",
                 "Vuelo | 2026-12-31 07:00",
