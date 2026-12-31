@@ -272,6 +272,14 @@ impl When {
                     continue;
                 }
             }
+            // Keep "at midnight" as a title instead of leaving just "at".
+            if range.start == 1
+                && let [word @ ("mediodia" | "medianoche" | "midnight")] = slice[..]
+                && let Some(first) = folded_word(&words[0])
+                && time_phrase(&[&first, word]).is_some()
+            {
+                continue;
+            }
             if let Some(phrase) = phrase(&slice, now)
                 && self.accept(phrase)
             {
@@ -371,6 +379,7 @@ fn repeat_phrase(words: &[&str], today: NaiveDate) -> Option<Phrase> {
 /// `16:00`, `4pm`, `at 4`, `a las 4 y media`, `a las 9 de la mañana`
 fn time_phrase(words: &[&str]) -> Option<Time> {
     let (is_marked, words) = match words {
+        ["a" | "al", "mediodia"] | ["a", "medianoche"] => (true, &words[1..]),
         ["at", rest @ ..] | ["a", "las" | "la", rest @ ..] | ["sobre", "las", rest @ ..] => {
             (true, rest)
         }
@@ -405,8 +414,11 @@ fn time_phrase(words: &[&str]) -> Option<Time> {
 
 /// A bare number is a time only after "at"; from 1 to 7 it means the afternoon.
 fn clock(text: &str, is_marked: bool) -> Option<Time> {
-    if is_marked && matches!(text, "noon" | "mediodia") {
+    if text == "mediodia" || (is_marked && text == "noon") {
         return NaiveTime::from_hms_opt(12, 0, 0).map(Time::from);
+    }
+    if matches!(text, "medianoche" | "midnight") {
+        return Some(Time::from(NaiveTime::MIN));
     }
     let (text, half) = match (text.strip_suffix("am"), text.strip_suffix("pm")) {
         (Some(text), _) => (text, Some(false)),
@@ -699,6 +711,25 @@ mod tests {
     }
 
     #[test]
+    fn noon_and_midnight_in_both_languages() {
+        for (line, expected) in [
+            ("Comida a mediodía", "Comida | 2026-12-28 12:00"),
+            ("Comida al mediodía", "Comida | 2026-12-28 12:00"),
+            ("Comida mediodía", "Comida | 2026-12-28 12:00"),
+            ("AL MEDIODIA comer hoy", "comer | 2026-12-27 12:00"),
+            ("Lunch at noon", "Lunch | 2026-12-28 12:00"),
+            ("Cena a medianoche", "Cena | 2026-12-28 00:00"),
+            ("Cena medianoche", "Cena | 2026-12-28 00:00"),
+            ("Deploy at midnight", "Deploy | 2026-12-28 00:00"),
+            ("Deploy midnight", "Deploy | 2026-12-28 00:00"),
+            ("Deploy today at MIDNIGHT", "Deploy | 2026-12-27 00:00"),
+            ("Cena 2027-01-03 a medianoche", "Cena | 2027-01-03 00:00"),
+        ] {
+            assert_eq!(read(line), expected, "{line}");
+        }
+    }
+
+    #[test]
     fn repetitions_start_on_their_first_day() {
         for (line, expected) in [
             ("Water plants every day", "Water plants | 2026-12-27 1d"),
@@ -728,6 +759,16 @@ mod tests {
     fn ordinary_words_are_left_alone() {
         for title in [
             "Prepare the Friday meeting",
+            "Watch the midnight show",
+            "Edit MidnightBlue",
+            "Revisar mediodías",
+            "Cambiar a 4",
+            "Llegar al 5",
+            "midnight",
+            "at midnight",
+            "a medianoche",
+            "a mediodía",
+            "al mediodía",
             "Ir a ver el mar",
             "Fix the DOM",
             "We sat",
@@ -743,6 +784,7 @@ mod tests {
         ] {
             assert_eq!(read(title), format!("{title} | "));
         }
+        assert_eq!(read("Watch \"Midnight\""), "Watch Midnight | ");
         assert_eq!(read("Watch \"Black Friday\""), "Watch Black Friday | ");
     }
 
