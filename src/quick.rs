@@ -272,6 +272,13 @@ impl When {
                     continue;
                 }
             }
+            // In "turno de medianoche" and "menú de mediodía" the time describes the title.
+            if matches!(slice[..], ["mediodia" | "medianoche"])
+                && range.start > 0
+                && folded_word(&words[range.start - 1]).as_deref() == Some("de")
+            {
+                continue;
+            }
             // Keep the whole title when only a time marker like "at" or "a la" would remain.
             if matches!(range.start, 1 | 2)
                 && matches!(slice[..], ["mediodia" | "medianoche" | "midnight"])
@@ -729,6 +736,10 @@ mod tests {
             ("Deploy midnight", "Deploy | 2026-12-28 00:00"),
             ("Deploy today at MIDNIGHT", "Deploy | 2026-12-27 00:00"),
             ("Cena 2027-01-03 a medianoche", "Cena | 2027-01-03 00:00"),
+            (
+                "Turno de medianoche 2028-02-29",
+                "Turno de medianoche | 2028-02-29",
+            ),
         ] {
             assert_eq!(read(line), expected, "{line}");
         }
@@ -767,6 +778,9 @@ mod tests {
             "Watch the midnight show",
             "Edit MidnightBlue",
             "Revisar mediodías",
+            "Turno de medianoche",
+            "Menú de mediodía",
+            "Menú DE MEDIODIA",
             "Cambiar a 4",
             "Llegar al 5",
             "midnight",
