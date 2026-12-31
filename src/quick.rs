@@ -261,10 +261,10 @@ impl When {
                 End::First => 0..count,
                 End::Last => words.len() - count..words.len(),
             };
-            let Some(folded) = folded(&words[range.clone()]) else {
+            let Some(parts) = folded(&words[range.clone()]) else {
                 continue;
             };
-            let slice: Vec<&str> = folded.iter().map(String::as_str).collect();
+            let slice: Vec<&str> = parts.iter().map(String::as_str).collect();
             // "por la mañana" is a part of the day.
             if slice == ["manana"] && range.start > 0 {
                 let before = folded_word(&words[range.start - 1]);
@@ -272,13 +272,15 @@ impl When {
                     continue;
                 }
             }
-            // Keep "at midnight" as a title instead of leaving just "at".
-            if range.start == 1
-                && let [word @ ("mediodia" | "medianoche" | "midnight")] = slice[..]
-                && let Some(first) = folded_word(&words[0])
-                && time_phrase(&[&first, word]).is_some()
+            // Keep the whole title when only a time marker like "at" or "a la" would remain.
+            if matches!(range.start, 1 | 2)
+                && matches!(slice[..], ["mediodia" | "medianoche" | "midnight"])
+                && let Some(all) = folded(words)
             {
-                continue;
+                let whole: Vec<_> = all.iter().map(String::as_str).collect();
+                if time_phrase(&whole).is_some() {
+                    continue;
+                }
             }
             if let Some(phrase) = phrase(&slice, now)
                 && self.accept(phrase)
@@ -719,6 +721,9 @@ mod tests {
             ("AL MEDIODIA comer hoy", "comer | 2026-12-27 12:00"),
             ("Lunch at noon", "Lunch | 2026-12-28 12:00"),
             ("Cena a medianoche", "Cena | 2026-12-28 00:00"),
+            ("Reunión a la medianoche", "Reunión | 2026-12-28 00:00"),
+            ("Comida a las mediodía", "Comida | 2026-12-28 12:00"),
+            ("Sobre las medianoche salir", "salir | 2026-12-28 00:00"),
             ("Cena medianoche", "Cena | 2026-12-28 00:00"),
             ("Deploy at midnight", "Deploy | 2026-12-28 00:00"),
             ("Deploy midnight", "Deploy | 2026-12-28 00:00"),
@@ -769,6 +774,10 @@ mod tests {
             "a medianoche",
             "a mediodía",
             "al mediodía",
+            "a la medianoche",
+            "a las mediodía",
+            "sobre las medianoche",
+            "A LA MIDNIGHT",
             "Ir a ver el mar",
             "Fix the DOM",
             "We sat",
