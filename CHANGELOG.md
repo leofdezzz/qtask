@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Quick task text understands `a mediodía`, `al mediodía` and `mediodía` as 12:00, and
+  `a medianoche`, `medianoche`, `at midnight` and `midnight` as 00:00 at the start of the due day.
 - English times such as `half past 4` and `quarter past 9` are understood in quick task text.
 
 ### Fixed
